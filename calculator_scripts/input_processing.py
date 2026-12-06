@@ -1,7 +1,10 @@
 """helper for validating and preparing user input"""
 
 def remove_whitespace(text: str) -> str:
-    return "".join(text.split())
+    text = "".join(text.split())
+    if not text:
+        raise ValueError("ERROR: Input text is empty")
+    return text
 
 class InputValidator:
     def __init__(self, legal_chars: dict):
