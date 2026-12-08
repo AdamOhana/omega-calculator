@@ -108,3 +108,10 @@ class Average(BinaryOperator):
 
     def compute(self, a: float, b: float) -> float:
         return (a + b) / 2
+
+class Negate(UnaryOperator):
+    symbol = "~"
+    precedence = 6
+
+    def compute(self, a: float) -> float:
+        return -a
