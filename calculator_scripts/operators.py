@@ -4,8 +4,26 @@ from abc import ABC, abstractmethod
 class Operator(ABC):
     symbol: str
     precedence: int
-    arity: int                 # 1 or 2
+    arity: int  # 1 or 2
+
+
+class BinaryOperator(Operator):
+    arity = 2
+
+    def validate(self, a: float, b: float) -> None:
+        pass
 
     @abstractmethod
     def compute(self, *args): ...
+    def compute(self, a: float, b: float) -> float: ...
+
+class UnaryOperator(Operator):
+    arity = 1
+
+    def validate(self, a: float) -> None:
+        pass
+
+    @abstractmethod
+    def compute(self, a: float) -> float: ...
+
 
