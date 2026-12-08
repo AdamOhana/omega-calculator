@@ -1,7 +1,9 @@
 from abc import ABC, abstractmethod
 
+
 class MathError(Exception):
     pass
+
 
 class Operator(ABC):
     symbol: str
@@ -17,6 +19,7 @@ class BinaryOperator(Operator, ABC):
 
     @abstractmethod
     def compute(self, a: float, b: float) -> float: ...
+
 
 class UnaryOperator(Operator, ABC):
     arity = 1
@@ -75,6 +78,7 @@ class Power(BinaryOperator):
     def compute(self, a: float, b: float) -> float:
         return pow(a, b)
 
+
 class Modulo(BinaryOperator):
     symbol = "%"
     precedence = 4
@@ -109,12 +113,14 @@ class Average(BinaryOperator):
     def compute(self, a: float, b: float) -> float:
         return (a + b) / 2
 
+
 class Negate(UnaryOperator):
     symbol = "~"
     precedence = 6
 
     def compute(self, a: float) -> float:
         return -a
+
 
 class Factorial(UnaryOperator):
     symbol = "!"
@@ -135,11 +141,14 @@ class Factorial(UnaryOperator):
             fact *= i
         return fact
 
+
 class UnaryMinus(UnaryOperator):
     symbol = "-"
     precedence = 1
+
     def compute(self, a: float) -> float:
         return -a
+
 
 class SignMinus(UnaryMinus):
     precedence = 100
