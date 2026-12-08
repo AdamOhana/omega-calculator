@@ -34,3 +34,12 @@ class Add(BinaryOperator):
     def compute(self, a: float, b: float) -> float:
         return a + b
 
+
+class Subtract(BinaryOperator):
+    symbol = "-"
+    precedence = 1
+    arity = 2
+
+    def compute(self, a: float, b: float) -> float:
+        return a - b
+
