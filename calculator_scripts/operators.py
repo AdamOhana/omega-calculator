@@ -76,3 +76,14 @@ class Power(BinaryOperator):
 
     def compute(self, a: float, b: float) -> float:
         return pow(a, b)
+
+class Modulo(BinaryOperator):
+    symbol = "%"
+    precedence = 4
+    arity = 2
+
+    def validate(self, a: float, b: float) -> None:
+        if b == 0: raise ValueError("a % 0 is undefined")
+
+    def compute(self, a: float, b: float) -> float:
+        return a % b
