@@ -29,7 +29,6 @@ class UnaryOperator(Operator, ABC):
 class Add(BinaryOperator):
     symbol = "+"
     precedence = 1
-    arity = 2
 
     def compute(self, a: float, b: float) -> float:
         return a + b
@@ -38,7 +37,6 @@ class Add(BinaryOperator):
 class Subtract(BinaryOperator):
     symbol = "-"
     precedence = 1
-    arity = 2
 
     def compute(self, a: float, b: float) -> float:
         return a - b
@@ -47,7 +45,6 @@ class Subtract(BinaryOperator):
 class Multiply(BinaryOperator):
     symbol = "*"
     precedence = 2
-    arity = 2
 
     def compute(self, a: float, b: float) -> float:
         return a * b
@@ -56,7 +53,6 @@ class Multiply(BinaryOperator):
 class Divide(BinaryOperator):
     symbol = "/"
     precedence = 2
-    arity = 2
 
     def validate(self, a: float, b: float) -> None:
         if b == 0: raise ZeroDivisionError
@@ -68,7 +64,6 @@ class Divide(BinaryOperator):
 class Power(BinaryOperator):
     symbol = "^"
     precedence = 3
-    arity = 2
 
     def validate(self, a: float, b: float) -> None:
         if a == b == 0: raise ValueError("0^0 is undefined")
@@ -80,10 +75,10 @@ class Power(BinaryOperator):
 class Modulo(BinaryOperator):
     symbol = "%"
     precedence = 4
-    arity = 2
 
     def validate(self, a: float, b: float) -> None:
         if b == 0: raise ValueError("a % 0 is undefined")
 
     def compute(self, a: float, b: float) -> float:
         return a % b
+
