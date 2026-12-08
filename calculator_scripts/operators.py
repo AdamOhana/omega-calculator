@@ -1,5 +1,7 @@
 from abc import ABC, abstractmethod
 
+class MathError(Exception):
+    pass
 
 class Operator(ABC):
     symbol: str
@@ -66,8 +68,8 @@ class Power(BinaryOperator):
     precedence = 3
 
     def validate(self, a: float, b: float) -> None:
-        if a == b == 0: raise ValueError("0^0 is undefined")
-        if a == 0 and b < 0: raise ValueError("0^neg is undefined")
+        if a == b == 0: raise MathError("0^0 is undefined")
+        if a == 0 and b < 0: raise MathError("0^neg is undefined")
 
     def compute(self, a: float, b: float) -> float:
         return pow(a, b)
@@ -77,7 +79,7 @@ class Modulo(BinaryOperator):
     precedence = 4
 
     def validate(self, a: float, b: float) -> None:
-        if b == 0: raise ValueError("a % 0 is undefined")
+        if b == 0: raise MathError("a % 0 is undefined")
 
     def compute(self, a: float, b: float) -> float:
         return a % b
