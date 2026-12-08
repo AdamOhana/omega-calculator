@@ -70,10 +70,9 @@ class Power(BinaryOperator):
     precedence = 3
     arity = 2
 
-    def validate(self, a: float, b: float) -> float:
+    def validate(self, a: float, b: float) -> None:
         if a == b == 0: raise ValueError("0^0 is undefined")
         if a == 0 and b < 0: raise ValueError("0^neg is undefined")
-        return self.compute(a, b)
 
     def compute(self, a: float, b: float) -> float:
         return pow(a, b)
