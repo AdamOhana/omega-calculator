@@ -134,3 +134,12 @@ class Factorial(UnaryOperator):
         for i in range(1, int(a) + 1):
             fact *= i
         return fact
+
+class UnaryMinus(UnaryOperator):
+    symbol = "-"
+    precedence = 1
+    def compute(self, a: float) -> float:
+        return -a
+
+class SignMinus(UnaryMinus):
+    precedence = 100
