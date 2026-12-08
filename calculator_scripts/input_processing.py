@@ -61,7 +61,7 @@ class InputParser:
     def clean(self, equation: str) -> str:
         cleaned_equation = remove_whitespace(equation)
         for char in cleaned_equation:
-            if char not in self.legal_chars and not char.isdigit():
+            if char not in self.legal_chars and not char.isdigit() and char != ".":
                 raise ValueError(f"Illegal character: {char}")
         return cleaned_equation
 
