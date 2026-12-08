@@ -43,3 +43,12 @@ class Subtract(BinaryOperator):
     def compute(self, a: float, b: float) -> float:
         return a - b
 
+
+class Multiply(BinaryOperator):
+    symbol = "*"
+    precedence = 2
+    arity = 2
+
+    def compute(self, a: float, b: float) -> float:
+        return a * b
+
