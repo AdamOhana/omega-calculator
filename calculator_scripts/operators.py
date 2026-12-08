@@ -115,3 +115,22 @@ class Negate(UnaryOperator):
 
     def compute(self, a: float) -> float:
         return -a
+
+class Factorial(UnaryOperator):
+    symbol = "!"
+    precedence = 6
+    position = "postfix"
+
+    def validate(self, a: float) -> None:
+        if a < 0:
+            raise MathError("factorial of a negative number is undefined")
+        if not float(a).is_integer():
+            raise MathError("factorial of a non-integer is undefined")
+        if a > 1000:
+            raise MathError("factorial argument too large")
+
+    def compute(self, a: float) -> float:
+        fact = 1
+        for i in range(1, int(a) + 1):
+            fact *= i
+        return fact
