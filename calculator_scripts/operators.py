@@ -150,5 +150,9 @@ class UnaryMinus(UnaryOperator):
         return -a
 
 
-class SignMinus(UnaryMinus):
+class SignMinus(UnaryOperator):
+    symbol = "-"
     precedence = 100
+
+    def compute(self, a: float) -> float:
+        return -a
