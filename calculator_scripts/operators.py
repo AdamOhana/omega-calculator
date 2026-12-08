@@ -89,3 +89,11 @@ class Maximum(BinaryOperator):
 
     def compute(self, a: float, b: float) -> float:
         return a if a > b else b
+
+
+class Minimum(BinaryOperator):
+    symbol = "&"
+    precedence = 5
+
+    def compute(self, a: float, b: float) -> float:
+        return b if a > b else a
