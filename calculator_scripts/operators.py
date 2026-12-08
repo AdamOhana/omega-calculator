@@ -97,3 +97,11 @@ class Minimum(BinaryOperator):
 
     def compute(self, a: float, b: float) -> float:
         return b if a > b else a
+
+
+class Average(BinaryOperator):
+    symbol = "@"
+    precedence = 5
+
+    def compute(self, a: float, b: float) -> float:
+        return (a + b) / 2
