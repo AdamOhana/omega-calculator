@@ -57,7 +57,6 @@ class InputParser:
     def __init__(self, legal_chars: dict):
         self.legal_chars = legal_chars
 
-    # Removes whitespace and checks for illegal characters
     def clean(self, equation: str) -> str:
         cleaned_equation = remove_whitespace(equation)
         for char in cleaned_equation:
@@ -65,20 +64,47 @@ class InputParser:
                 raise ValueError(f"Illegal character: {char}")
         return cleaned_equation
 
-    def tokenize(self, equation: str) -> list:
-        tokens = []
+    def tokenize(self, equation: str) -> list[Token]:
+        tokens: list[Token] = []
         number = ""
 
         for char in equation:
-            if char.isdigit() or char == '.':
+            if char.isdigit() or char == ".":
                 number += char
+                continue
+
+            if number:
+                tokens.append(NumberToken(number))
+                number = ""
+
+            prev = tokens[-1] if tokens else None
+
+            if char in ("(", ")"):
+                self._resolve_paren(tokens, char)
             else:
-                if number:
-                    tokens.append(float(number))
-                    number = ""
-                tokens.append(char)
+                self._resolve_operator(tokens, char, prev)
 
         if number:
-            tokens.append(float(number))
+            tokens.append(NumberToken(number))
 
         return tokens
+
+    def _resolve_operator(self, tokens: list[Token], char: str, prev: Token | None):
+        if char == "-":
+            self._resolve_minus(tokens, prev)
+        else:
+            tokens.append(OperatorToken(self.legal_chars[char]))
+
+    def _resolve_paren(self, tokens: list[Token], char: str):
+        if char == "(":
+            tokens.append(OpenParenToken())
+        elif char == ")":
+            tokens.append(CloseParenToken())
+
+    def _resolve_minus(self, tokens: list[Token], prev: Token | None):
+        if prev is None or prev.starts_expression:
+            tokens.append(OperatorToken(UnaryMinus))
+        elif prev.expects_operand_after:
+            tokens.append(OperatorToken(SignMinus))
+        else:
+            tokens.append(OperatorToken(Subtract))
