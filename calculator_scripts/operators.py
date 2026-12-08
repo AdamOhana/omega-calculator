@@ -26,3 +26,11 @@ class UnaryOperator(Operator):
     def compute(self, a: float) -> float: ...
 
 
+class Add(BinaryOperator):
+    symbol = "+"
+    precedence = 1
+    arity = 2
+
+    def compute(self, a: float, b: float) -> float:
+        return a + b
+
