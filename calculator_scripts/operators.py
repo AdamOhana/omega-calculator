@@ -14,7 +14,6 @@ class BinaryOperator(Operator):
         pass
 
     @abstractmethod
-    def compute(self, *args): ...
     def compute(self, a: float, b: float) -> float: ...
 
 class UnaryOperator(Operator):
