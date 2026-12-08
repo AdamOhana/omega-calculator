@@ -52,3 +52,14 @@ class Multiply(BinaryOperator):
     def compute(self, a: float, b: float) -> float:
         return a * b
 
+
+class Divide(BinaryOperator):
+    symbol = "/"
+    precedence = 2
+    arity = 2
+
+    def validate(self, a: float, b: float) -> None:
+        if b == 0: raise ZeroDivisionError
+
+    def compute(self, a: float, b: float) -> float:
+        return a / b
