@@ -82,3 +82,10 @@ class Modulo(BinaryOperator):
     def compute(self, a: float, b: float) -> float:
         return a % b
 
+
+class Maximum(BinaryOperator):
+    symbol = "$"
+    precedence = 5
+
+    def compute(self, a: float, b: float) -> float:
+        return a if a > b else b
