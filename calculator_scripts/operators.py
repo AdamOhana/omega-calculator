@@ -1,0 +1,154 @@
+from abc import ABC, abstractmethod
+
+
+class MathError(Exception):
+    pass
+
+
+class Operator(ABC):
+    symbol: str
+    precedence: int
+    arity: int  # 1 or 2
+
+
+class BinaryOperator(Operator, ABC):
+    arity = 2
+
+    def validate(self, a: float, b: float) -> None:
+        pass
+
+    @abstractmethod
+    def compute(self, a: float, b: float) -> float: ...
+
+
+class UnaryOperator(Operator, ABC):
+    arity = 1
+    position = "prefix"
+
+    def validate(self, a: float) -> None:
+        pass
+
+    @abstractmethod
+    def compute(self, a: float) -> float: ...
+
+
+class Add(BinaryOperator):
+    symbol = "+"
+    precedence = 1
+
+    def compute(self, a: float, b: float) -> float:
+        return a + b
+
+
+class Subtract(BinaryOperator):
+    symbol = "-"
+    precedence = 1
+
+    def compute(self, a: float, b: float) -> float:
+        return a - b
+
+
+class Multiply(BinaryOperator):
+    symbol = "*"
+    precedence = 2
+
+    def compute(self, a: float, b: float) -> float:
+        return a * b
+
+
+class Divide(BinaryOperator):
+    symbol = "/"
+    precedence = 2
+
+    def validate(self, a: float, b: float) -> None:
+        if b == 0: raise ZeroDivisionError
+
+    def compute(self, a: float, b: float) -> float:
+        return a / b
+
+
+class Power(BinaryOperator):
+    symbol = "^"
+    precedence = 3
+
+    def validate(self, a: float, b: float) -> None:
+        if a == b == 0: raise MathError("0^0 is undefined")
+        if a == 0 and b < 0: raise MathError("0^neg is undefined")
+
+    def compute(self, a: float, b: float) -> float:
+        return pow(a, b)
+
+
+class Modulo(BinaryOperator):
+    symbol = "%"
+    precedence = 4
+
+    def validate(self, a: float, b: float) -> None:
+        if b == 0: raise MathError("a % 0 is undefined")
+
+    def compute(self, a: float, b: float) -> float:
+        return a % b
+
+
+class Maximum(BinaryOperator):
+    symbol = "$"
+    precedence = 5
+
+    def compute(self, a: float, b: float) -> float:
+        return a if a > b else b
+
+
+class Minimum(BinaryOperator):
+    symbol = "&"
+    precedence = 5
+
+    def compute(self, a: float, b: float) -> float:
+        return b if a > b else a
+
+
+class Average(BinaryOperator):
+    symbol = "@"
+    precedence = 5
+
+    def compute(self, a: float, b: float) -> float:
+        return (a + b) / 2
+
+
+class Negate(UnaryOperator):
+    symbol = "~"
+    precedence = 6
+
+    def compute(self, a: float) -> float:
+        return -a
+
+
+class Factorial(UnaryOperator):
+    symbol = "!"
+    precedence = 6
+    position = "postfix"
+
+    def validate(self, a: float) -> None:
+        if a < 0:
+            raise MathError("factorial of a negative number is undefined")
+        if not float(a).is_integer():
+            raise MathError("factorial of a non-integer is undefined")
+        if a > 1000:
+            raise MathError("factorial argument too large")
+
+    def compute(self, a: float) -> float:
+        fact = 1
+        for i in range(1, int(a) + 1):
+            fact *= i
+        return fact
+
+
+class UnaryMinus(UnaryOperator):
+    symbol = "-"
+    precedence = 1
+
+    def compute(self, a: float) -> float:
+        return -a
+
+
+class SignMinus(UnaryMinus):
+    precedence = 100
