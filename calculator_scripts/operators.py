@@ -63,3 +63,17 @@ class Divide(BinaryOperator):
 
     def compute(self, a: float, b: float) -> float:
         return a / b
+
+
+class Power(BinaryOperator):
+    symbol = "^"
+    precedence = 3
+    arity = 2
+
+    def validate(self, a: float, b: float) -> float:
+        if a == b == 0: raise ValueError("0^0 is undefined")
+        if a == 0 and b < 0: raise ValueError("0^neg is undefined")
+        return self.compute(a, b)
+
+    def compute(self, a: float, b: float) -> float:
+        return pow(a, b)
