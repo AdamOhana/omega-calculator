@@ -7,7 +7,7 @@ class Operator(ABC):
     arity: int  # 1 or 2
 
 
-class BinaryOperator(Operator):
+class BinaryOperator(Operator, ABC):
     arity = 2
 
     def validate(self, a: float, b: float) -> None:
@@ -16,7 +16,7 @@ class BinaryOperator(Operator):
     @abstractmethod
     def compute(self, a: float, b: float) -> float: ...
 
-class UnaryOperator(Operator):
+class UnaryOperator(Operator, ABC):
     arity = 1
 
     def validate(self, a: float) -> None:
