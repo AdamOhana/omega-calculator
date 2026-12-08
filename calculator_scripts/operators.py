@@ -20,6 +20,7 @@ class BinaryOperator(Operator, ABC):
 
 class UnaryOperator(Operator, ABC):
     arity = 1
+    position = "prefix"
 
     def validate(self, a: float) -> None:
         pass
