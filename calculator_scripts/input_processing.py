@@ -35,6 +35,12 @@ class OperatorToken(Token):
             else:
                 self.expects_operand_after = False
 
+    def __str__(self) -> str:
+        return str(self.operator)
+
+    def __repr__(self) -> str:
+        return str(self.operator)
+
 
 class NumberToken(Token):
     def __init__(self, value: str):
@@ -43,14 +49,32 @@ class NumberToken(Token):
         except ValueError:
             raise ValueError(f"Invalid number format: {value}")
 
+    def __str__(self) -> str:
+        return str(self.value)
+    def __repr__(self) -> str:
+        return str(self.value)
+
 
 class OpenParenToken(Token):
     expects_operand_after = True
     starts_expression = True
 
+    def __str__(self) -> str:
+        return '('
+
+    def __repr__(self) -> str:
+        return '('
+
+
 
 class CloseParenToken(Token):
     expects_operand_after = False
+
+    def __str__(self) -> str:
+        return ')'
+
+    def __repr__(self) -> str:
+        return ')'
 
 
 class InputParser:

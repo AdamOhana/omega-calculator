@@ -9,6 +9,10 @@ class Operator(ABC):
     symbol: str
     precedence: int
     arity: int  # 1 or 2
+    def __str__(self):
+        return self.symbol
+    def __repr__(self):
+        return self.symbol
 
 
 class BinaryOperator(Operator, ABC):
@@ -149,6 +153,12 @@ class UnaryMinus(UnaryOperator):
     def compute(self, a: float) -> float:
         return -a
 
+    def __str__(self):
+        return "-unary"
+
+    def __repr__(self):
+        return "-unary"
+
 
 class SignMinus(UnaryOperator):
     symbol = "-"
@@ -156,3 +166,9 @@ class SignMinus(UnaryOperator):
 
     def compute(self, a: float) -> float:
         return -a
+
+    def __str__(self):
+        return "-sign"
+
+    def __repr__(self):
+        return "-sign"
