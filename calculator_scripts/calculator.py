@@ -49,3 +49,39 @@ class Calculator:
                 result.append(token)
         return result
 
+
+    def validate(self) -> None: ...
+    def to_postfix(self) -> list[Token]:
+        output: list[Token] = []
+        stack: list[Token] = []
+
+        for token in self.equation:
+            match token:
+                case NumberToken():
+                    output.append(token)
+
+                case OpenParenToken():
+                    stack.append(token)
+
+                case OperatorToken():
+                    while (stack
+                           and isinstance(stack[-1], OperatorToken)
+                           and stack[-1].operator.precedence >= token.operator.precedence):
+                        output.append(stack.pop())
+                    stack.append(token)
+
+                case CloseParenToken():
+                    while stack and not isinstance(stack[-1], OpenParenToken):
+                        output.append(stack.pop())
+                    if not stack:
+                        raise ValueError("Mismatched parentheses")
+                    stack.pop()  # discard the '('
+
+        while stack:
+            top = stack.pop()
+            if isinstance(top, OpenParenToken):
+                raise ValueError("Mismatched parentheses")
+            output.append(top)
+
+        print(output)
+        return output
