@@ -32,8 +32,8 @@ class OperatorToken(Token):
             if operator.position == "prefix":
                 self.expects_operand_after = True
                 self.starts_expression = True
-        else:
-            self.expects_operand_after = False
+            else:
+                self.expects_operand_after = False
 
 
 class NumberToken(Token):
