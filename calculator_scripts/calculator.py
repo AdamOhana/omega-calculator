@@ -27,3 +27,25 @@ class Calculator:
         tokens = self.parser.tokenize(equation)
         tokens = self.collapse_minuses(tokens)
         self.equation = tokens
+
+
+    @staticmethod
+    def is_sign_minus(token: Token) -> bool:
+        return isinstance(token, OperatorToken) and isinstance(token.operator, SignMinus)
+
+    @staticmethod
+    def is_unary_minus(token: Token) -> bool:
+        return isinstance(token, OperatorToken) and isinstance(token.operator, UnaryMinus)
+
+    def collapse_minuses(self, tokens) -> list[Token]:
+        result: list[Token] = []
+        for token in tokens:
+            print(result)
+            if self.is_sign_minus(token) and result and self.is_sign_minus(result[-1]):
+                result.pop()  # two sign minuses cancel out
+            elif self.is_unary_minus(token) and result and self.is_unary_minus(result[-1]):
+                result.pop()
+            else:
+                result.append(token)
+        return result
+
