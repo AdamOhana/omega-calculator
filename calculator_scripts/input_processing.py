@@ -103,8 +103,8 @@ class InputParser:
 
     def _resolve_minus(self, tokens: list[Token], prev: Token | None):
         if prev is None or prev.starts_expression:
-            tokens.append(OperatorToken(UnaryMinus))
+            tokens.append(OperatorToken(UnaryMinus()))
         elif prev.expects_operand_after:
-            tokens.append(OperatorToken(SignMinus))
+            tokens.append(OperatorToken(SignMinus()))
         else:
-            tokens.append(OperatorToken(Subtract))
+            tokens.append(OperatorToken(Subtract()))
