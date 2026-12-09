@@ -28,6 +28,9 @@ class Calculator:
         tokens = self.collapse_minuses(tokens)
         self.equation = tokens
 
+    def calculate(self) -> float:
+        self.validate()
+        postfix_equation = self.to_postfix()
 
     @staticmethod
     def is_sign_minus(token: Token) -> bool:
