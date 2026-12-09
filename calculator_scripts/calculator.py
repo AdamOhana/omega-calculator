@@ -21,3 +21,9 @@ class Calculator:
     }
     parser = InputParser(legal_chars)
     equation: list[Token] = None
+
+    def set_equation(self, equation: str):
+        equation = self.parser.clean(equation)
+        tokens = self.parser.tokenize(equation)
+        tokens = self.collapse_minuses(tokens)
+        self.equation = tokens
