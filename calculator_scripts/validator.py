@@ -5,8 +5,10 @@ from input_processing import (
 )
 from error_types import SyntaxErrorCustom, InputError
 
+
 class Validator:
     equation: list[Token]
+
     def __init__(self, legal_chars: dict[str, Operator]):
         self.legal_set: set[str] = set(legal_chars)
 
@@ -21,12 +23,13 @@ class Validator:
             if isinstance(token, OpenParenToken):
                 open_positions.append(i)
                 if i + 1 < n and isinstance(self.equation[i + 1], CloseParenToken):
-                    raise SyntaxErrorCustom("Empty parentheses '()'", i)
+                    raise SyntaxErrorCustom(f"Empty parentheses '()' at {i}")
 
             elif isinstance(token, CloseParenToken):
                 if not open_positions:
-                    raise SyntaxErrorCustom("Unmatched ')' with no opening '('", i)
+                    raise SyntaxErrorCustom(f"Unmatched ')' with no opening '(' at {i}")
                 open_positions.pop()
 
         if open_positions:
             raise SyntaxErrorCustom("Unclosed '(' with no matching ')'", open_positions[-1])
+            raise SyntaxErrorCustom(f"Unclosed '(' with no matching ')' at {open_positions[-1]}")
