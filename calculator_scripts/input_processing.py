@@ -26,13 +26,22 @@ class Token(ABC):
 class OperatorToken(Token):
     def __init__(self, operator: Operator):
         self.operator = operator
-        if isinstance(operator, BinaryOperator):
-            self.expects_operand_after = True
-        elif isinstance(operator, UnaryMinus):
-            self.expects_operand_after = True
-            self.starts_expression = True
-        elif isinstance(operator, UnaryOperator) and operator.position == "postfix":
-            self.expects_operand_after = False
+        match operator:
+            case BinaryOperator():
+                self.expects_operand_after = True
+                self.starts_expression = False
+            case UnaryOperator():
+                if isinstance(self.operator, UnaryMinus):
+                    self.starts_expression = True
+                    self.expects_operand_after = True
+                else:
+                    position = operator.position
+                    if position == "prefix":
+                        self.expects_operand_after = True
+                        self.starts_expression = False
+                    elif position == "postfix":
+                        self.expects_operand_after = False
+                        self.starts_expression= False
 
     def __str__(self) -> str:
         return str(self.operator)
