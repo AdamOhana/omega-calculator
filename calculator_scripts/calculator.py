@@ -5,6 +5,8 @@ from calculator_scripts.input_processing import (
 )
 from postfix import infix_to_postfix, evaluate_postfix
 
+class CalculatorError(Exception):
+    pass
 
 class Calculator:
     legal_chars: dict[str, Operator] = {
