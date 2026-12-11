@@ -22,6 +22,10 @@ class Token(ABC):
     expects_operand_after: bool = True  # is an operand expected after this token?
     starts_expression: bool = False  # does this token open an "expression start" context?
 
+    def __str__(self) -> str: ...
+
+    def __repr__(self) -> str: ...
+
 
 class OperatorToken(Token):
     def __init__(self, operator: Operator):
@@ -41,7 +45,7 @@ class OperatorToken(Token):
                         self.starts_expression = False
                     elif position == "postfix":
                         self.expects_operand_after = False
-                        self.starts_expression= False
+                        self.starts_expression = False
 
     def __str__(self) -> str:
         return str(self.operator)
@@ -52,6 +56,7 @@ class OperatorToken(Token):
 
 class NumberToken(Token):
     expects_operand_after = False
+
     def __init__(self, value: str):
         try:
             self.value = float(value)
@@ -60,6 +65,7 @@ class NumberToken(Token):
 
     def __str__(self) -> str:
         return str(self.value)
+
     def __repr__(self) -> str:
         return str(self.value)
 
@@ -73,7 +79,6 @@ class OpenParenToken(Token):
 
     def __repr__(self) -> str:
         return '('
-
 
 
 class CloseParenToken(Token):
