@@ -1,0 +1,61 @@
+from calculator_scripts.operators import *
+from calculator_scripts.input_processing import (
+    InputParser, Token, OperatorToken,
+    NumberToken, OpenParenToken, CloseParenToken
+)
+from postfix import infix_to_postfix, evaluate_postfix
+
+
+class Calculator:
+    legal_chars: dict[str, Operator] = {
+        '+': Add(),
+        '-': Subtract(),
+        '*': Multiply(),
+        '/': Divide(),
+        '^': Power(),
+        '%': Modulo(),
+        '$': Maximum(),
+        '&': Minimum(),
+        '@': Average(),
+        '~': Negate(),
+        '!': Factorial(),
+    }
+    parser = InputParser(legal_chars)
+    equation: list[Token] = None
+
+    def set_equation(self, equation: str):
+        equation = self.parser.clean(equation)
+        tokens = self.parser.tokenize(equation)
+        tokens = self.collapse_minuses(tokens)
+        self.equation = tokens
+
+    def calculate(self) -> float:
+        self.validate()
+        postfix_equation = infix_to_postfix(self.equation)
+        result = evaluate_postfix(postfix_equation)
+        return result
+
+
+
+    @staticmethod
+    def is_sign_minus(token: Token) -> bool:
+        return isinstance(token, OperatorToken) and isinstance(token.operator, SignMinus)
+
+    @staticmethod
+    def is_unary_minus(token: Token) -> bool:
+        return isinstance(token, OperatorToken) and isinstance(token.operator, UnaryMinus)
+
+    def collapse_minuses(self, tokens) -> list[Token]:
+        result: list[Token] = []
+        for token in tokens:
+            print(result)
+            if self.is_sign_minus(token) and result and self.is_sign_minus(result[-1]):
+                result.pop()  # two sign minuses cancel out
+            elif self.is_unary_minus(token) and result and self.is_unary_minus(result[-1]):
+                result.pop()
+            else:
+                result.append(token)
+        return result
+
+
+    def validate(self) -> None: ...
