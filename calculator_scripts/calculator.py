@@ -31,6 +31,27 @@ class Calculator:
     def calculate(self) -> float:
         self.validate()
         postfix_equation = self.to_postfix()
+        a: float
+        b:float
+        operands = []
+        for token in postfix_equation:
+            match token:
+                case NumberToken():
+                    operands.append(token.value)
+                case OperatorToken():
+                    operation = token.operator
+                    match operation:
+                        case UnaryOperator():
+                            a = operands.pop()
+                            result = operation.compute(a)
+                            operands.append(result)
+                        case BinaryOperator():
+                            b = operands.pop()
+                            a = operands.pop()
+                            result = operation.compute(a, b)
+                            operands.append(result)
+        return operands.pop()
+
 
     @staticmethod
     def is_sign_minus(token: Token) -> bool:
