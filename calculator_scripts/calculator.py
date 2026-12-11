@@ -3,10 +3,8 @@ from calculator_scripts.input_processing import (
     InputParser, Token, OperatorToken,
     NumberToken, OpenParenToken, CloseParenToken
 )
-from postfix import infix_to_postfix, evaluate_postfix
+from calculator_scripts.postfix import infix_to_postfix, evaluate_postfix
 
-class CalculatorError(Exception):
-    pass
 
 class Calculator:
     legal_chars: dict[str, Operator] = {
