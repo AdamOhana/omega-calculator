@@ -1,0 +1,11 @@
+class CalculatorError(Exception):
+    pass
+
+class InputError(CalculatorError):
+    pass
+
+class SyntaxErrorCustom(CalculatorError):
+    pass
+
+class MathError(CalculatorError):
+    pass
