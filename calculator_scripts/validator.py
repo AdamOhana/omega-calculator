@@ -52,3 +52,31 @@ class Validator:
                     expecting_operand = True
                 case CloseParenToken():
                     expecting_operand = False
+
+    def _missing_left_operand_check(self) -> None:
+        for i, token in enumerate(self.equation):
+            if not self._needs_left_operand(token):
+                continue
+            if i == 0 or self.equation[i - 1].expects_operand_after:
+                prev = self.equation[i - 1] if i > 0 else "start"
+                raise SyntaxErrorCustom(f"'{token}' at {i} has no left operand (after '{prev}')", i)
+
+    @staticmethod
+    def _needs_left_operand(token: Token) -> bool:
+        if not isinstance(token, OperatorToken):
+            return False
+        op = token.operator
+        return isinstance(op, BinaryOperator) or (
+                isinstance(op, UnaryOperator) and op.position == "postfix"
+        )
+
+    def _missing_right_operand_check(self) -> None:
+        for i, token in enumerate(self.equation):
+            if not token.expects_operand_after:
+                continue
+            if isinstance(token, OpenParenToken):
+                continue
+            nxt = self.equation[i + 1] if i + 1 < len(self.equation) else None
+            if nxt is None or isinstance(nxt, CloseParenToken):
+                where = "end of expression" if nxt is None else "')'"
+                raise SyntaxErrorCustom(f"'{token}' at {i} has no right operand (before {where})", i)
