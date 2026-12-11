@@ -1,4 +1,4 @@
-from operators import Operator
+from operators import Operator, UnaryOperator, BinaryOperator
 from input_processing import (
     Token, NumberToken, OperatorToken,
     OpenParenToken, CloseParenToken
@@ -31,5 +31,24 @@ class Validator:
                 open_positions.pop()
 
         if open_positions:
-            raise SyntaxErrorCustom("Unclosed '(' with no matching ')'", open_positions[-1])
             raise SyntaxErrorCustom(f"Unclosed '(' with no matching ')' at {open_positions[-1]}")
+
+    def _missing_operator_check(self) -> None:
+        expecting_operand = True
+        for i, token in enumerate(self.equation):
+            match token:
+                case NumberToken():
+                    if not expecting_operand:
+                        raise SyntaxErrorCustom(f"Missing operator before {token.value} at {i}")
+                    expecting_operand = False
+                case OperatorToken():
+                    op = token.operator
+                    if isinstance(op, UnaryOperator):
+                        continue
+                    expecting_operand = True
+                case OpenParenToken():
+                    if not expecting_operand:
+                        raise SyntaxErrorCustom(f"Missing operator before '(' at {i}")
+                    expecting_operand = True
+                case CloseParenToken():
+                    expecting_operand = False
