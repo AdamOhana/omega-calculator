@@ -1,9 +1,9 @@
-from operators import Operator, UnaryOperator, BinaryOperator
+from operators import Operator, UnaryOperator, BinaryOperator, UnaryMinus
 from input_processing import (
     Token, NumberToken, OperatorToken,
     OpenParenToken, CloseParenToken
 )
-from error_types import SyntaxErrorCustom, InputError
+from error_types import SyntaxErrorCustom, InputError, InternalError
 
 
 class Validator:
@@ -68,8 +68,6 @@ class Validator:
                     seen_bin_operator = True
                     bin_operator = op
 
-
-
     def _missing_left_operand_check(self) -> None:
         for i, token in enumerate(self.equation):
             if not self._needs_left_operand(token):
@@ -96,5 +94,32 @@ class Validator:
             nxt = self.equation[i + 1] if i + 1 < len(self.equation) else None
             if nxt is None or isinstance(nxt, CloseParenToken):
                 where = "end of expression" if nxt is None else "')'"
-                raise SyntaxErrorCustom(f"'{token}' at {i} has no right operand (before {where}), at {i}")
+                raise SyntaxErrorCustom(f"'{token}' at {i} has no right operand (before {where})")
 
+    def _unary_minus_invariant_check(self) -> None:
+        # Runs after the missing operand checks
+        n = len(self.equation)
+        for i, token in enumerate(self.equation):
+            if i == 0 or not self._has_operator(token, UnaryMinus):
+                continue
+            if i == n - 1:
+                raise InternalError(f"'{token}' at {i} cannot end an equation")
+
+            prev = self.equation[i - 1]
+            if not prev.starts_expression:
+                raise InternalError(f"'{token}' at {i} is not at the start of an expression")
+
+            nxt = self.equation[i + 1]
+            if not nxt.starts_expression and not isinstance(nxt, NumberToken):
+                raise InternalError(
+                    f"'{token}' at {i} must be followed by a number, '(' or another unary minus"
+                )
+
+
+    @staticmethod
+    def _has_operator(token: Token, operator_type: type) -> bool:
+        if not isinstance(token, OperatorToken):
+            return False
+        if not isinstance(token.operator, operator_type):
+            return False
+        return True
