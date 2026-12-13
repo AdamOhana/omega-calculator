@@ -172,3 +172,20 @@ class SignMinus(UnaryOperator):
 
     def __repr__(self):
         return "-sign"
+
+class Sum(UnaryOperator):
+    symbol = "#"
+    precedence = 6
+    position = "postfix"
+
+    def validate(self, a: float) -> None:
+        pass
+
+    def compute(self, a: float) -> float:
+        sign: int = 1 if a >= 0 else -1
+        number = str(abs(a))
+        digits = []
+        for dig in number:
+            if dig.isdigit():
+                digits.append(int(dig))
+        return sign * sum(digits)

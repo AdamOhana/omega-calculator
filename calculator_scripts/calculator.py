@@ -19,6 +19,7 @@ class Calculator:
         '@': Average(),
         '~': Negate(),
         '!': Factorial(),
+        '#': Sum()
     }
     parser = InputParser(legal_chars)
     equation: list[Token] = None
