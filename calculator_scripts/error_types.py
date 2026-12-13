@@ -9,3 +9,6 @@ class SyntaxErrorCustom(CalculatorError):
 
 class MathError(CalculatorError):
     pass
+
+class InternalError(CalculatorError):
+    pass
