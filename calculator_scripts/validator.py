@@ -1,9 +1,9 @@
-from operators import Operator, UnaryOperator, BinaryOperator, UnaryMinus
-from input_processing import (
+from calculator_scripts.operators import Operator, UnaryOperator, BinaryOperator, UnaryMinus
+from calculator_scripts.input_processing import (
     Token, NumberToken, OperatorToken,
     OpenParenToken, CloseParenToken
 )
-from error_types import CustomSyntaxError, InputError, InternalError
+from calculator_scripts.error_types import CustomSyntaxError, InputError, InternalError
 
 
 class Validator:
@@ -23,15 +23,15 @@ class Validator:
             if isinstance(token, OpenParenToken):
                 open_positions.append(i)
                 if i + 1 < n and isinstance(self.equation[i + 1], CloseParenToken):
-                    raise CustomSyntaxError(f"Empty parentheses '()' at {i}")
+                    raise CustomSyntaxError(f"Empty parentheses '()' at position {i}")
 
             elif isinstance(token, CloseParenToken):
                 if not open_positions:
-                    raise CustomSyntaxError(f"Unmatched ')' with no opening '(' at {i}")
+                    raise CustomSyntaxError(f"Unmatched ')' with no opening '(' at position {i}")
                 open_positions.pop()
 
         if open_positions:
-            raise CustomSyntaxError(f"Unclosed '(' with no matching ')' at {open_positions[-1]}")
+            raise CustomSyntaxError(f"Unclosed '(' with no matching ')' at position {open_positions[-1]}")
 
     def _missing_operator_check(self) -> None:
         expecting_operand = True
@@ -39,13 +39,7 @@ class Validator:
             match token:
                 case NumberToken():
                     if not expecting_operand:
-                        raise CustomSyntaxError(f"Missing operator before {token.value} at {i}")
-                    expecting_operand = False
-                case OperatorToken():
-                    op = token.operator
-                    if isinstance(op, UnaryOperator):
-                        continue
-                    expecting_operand = True
+                        raise CustomSyntaxError(f"Missing operator before {token.value} at position {i}")
                 case OpenParenToken():
                     if not expecting_operand:
                         raise CustomSyntaxError(f"Missing operator before '(' at {i}")
@@ -63,7 +57,7 @@ class Validator:
             op = token.operator
             if isinstance(op, BinaryOperator):
                 if seen_bin_operator:
-                    raise CustomSyntaxError(f"Two binary operators '{bin_operator}', '{op}' without a seperator at {i}")
+                    raise CustomSyntaxError(f"Two binary operators '{bin_operator}', '{op}' without a seperator at position {i}")
                 else:
                     seen_bin_operator = True
                     bin_operator = op
@@ -74,7 +68,7 @@ class Validator:
                 continue
             if i == 0 or self.equation[i - 1].expects_operand_after:
                 prev = self.equation[i - 1] if i > 0 else "start"
-                raise CustomSyntaxError(f"'{token}' at {i} has no left operand (after '{prev}') at {i}")
+                raise CustomSyntaxError(f"'{token}' at position {i} has no left operand (after '{prev}') at position {i}")
 
     @staticmethod
     def _needs_left_operand(token: Token) -> bool:
@@ -94,7 +88,7 @@ class Validator:
             nxt = self.equation[i + 1] if i + 1 < len(self.equation) else None
             if nxt is None or isinstance(nxt, CloseParenToken):
                 where = "end of expression" if nxt is None else "')'"
-                raise CustomSyntaxError(f"'{token}' at {i} has no right operand (before {where})")
+                raise CustomSyntaxError(f"'{token}' at position {i} has no right operand (before {where})")
 
     def _unary_minus_invariant_check(self) -> None:
         # Runs after the missing operand checks
@@ -103,16 +97,16 @@ class Validator:
             if i == 0 or not self._has_operator(token, UnaryMinus):
                 continue
             if i == n - 1:
-                raise InternalError(f"'{token}' at {i} cannot end an equation")
+                raise InternalError(f"'{token}' at position {i} cannot end an equation")
 
             prev = self.equation[i - 1]
             if not prev.starts_expression:
-                raise InternalError(f"'{token}' at {i} is not at the start of an expression")
+                raise InternalError(f"'{token}' at position {i} is not at the start of an expression")
 
             nxt = self.equation[i + 1]
             if not nxt.starts_expression and not isinstance(nxt, NumberToken):
                 raise InternalError(
-                    f"'{token}' at {i} must be followed by a number, '(' or another unary minus"
+                    f"'{token}' at position {i} must be followed by a number, '(' or another unary minus"
                 )
 
 
