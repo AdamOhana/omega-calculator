@@ -21,6 +21,7 @@ class Calculator:
             '@': Average(),
             '~': Negate(),
             '!': Factorial(),
+            '#': Sum()
         }
         self.parser = InputParser(operator_table)
         self.equation: list[Token] | None = None
