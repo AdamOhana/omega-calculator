@@ -63,24 +63,17 @@ class Validator:
 
     def _missing_left_operand_check(self) -> None:
         for i, token in enumerate(self.equation):
-            if not self._needs_left_operand(token):
+            if not token.expects_left_operand:
                 continue
-            if i == 0 or self.equation[i - 1].expects_operand_after:
+            if i == 0 or self.equation[i - 1].expects_right_operand:
                 prev = self.equation[i - 1] if i > 0 else "start"
-                raise CustomSyntaxError(f"'{token}' at position {i} has no left operand (after '{prev}') at position {i}")
+                raise CustomSyntaxError(f"'{token}' at position {i} has no left operand (after '{prev}')")
 
-    @staticmethod
-    def _needs_left_operand(token: Token) -> bool:
-        if not isinstance(token, OperatorToken):
-            return False
-        op = token.operator
-        return isinstance(op, BinaryOperator) or (
-                isinstance(op, UnaryOperator) and op.position == "postfix"
-        )
+
 
     def _missing_right_operand_check(self) -> None:
         for i, token in enumerate(self.equation):
-            if not token.expects_operand_after:
+            if not token.expects_right_operand:
                 continue
             if isinstance(token, OpenParenToken):
                 continue
