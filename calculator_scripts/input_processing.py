@@ -19,20 +19,17 @@ def remove_whitespace(text: str) -> str:
 
 
 class Token(ABC):
-    expects_operand_after: bool = True  # is an operand expected after this token?
-    starts_expression: bool = False  # does this token open an "expression start" context?
+    starts_expression: bool
+    expects_left_operand: bool
+    expects_right_operand: bool
 
 
 class OperatorToken(Token):
     def __init__(self, operator: Operator):
+        self.starts_expression = operator.starts_expression
+        self.expects_left_operand = operator.expects_left_operand
+        self.expects_right_operand = operator.expects_right_operand
         self.operator = operator
-        if isinstance(operator, BinaryOperator):
-            self.expects_operand_after = True
-        elif isinstance(operator, UnaryMinus):
-            self.expects_operand_after = True
-            self.starts_expression = True
-        elif isinstance(operator, UnaryOperator) and operator.position == "postfix":
-            self.expects_operand_after = False
 
     def __str__(self) -> str:
         return str(self.operator)
@@ -42,7 +39,9 @@ class OperatorToken(Token):
 
 
 class NumberToken(Token):
-    expects_operand_after = False
+    starts_expression = False
+    expects_right_operand = False
+    expects_left_operand = False
     def __init__(self, value: str):
         try:
             self.value = float(value)
@@ -56,8 +55,9 @@ class NumberToken(Token):
 
 
 class OpenParenToken(Token):
-    expects_operand_after = True
     starts_expression = True
+    expects_right_operand = True
+    expects_left_operand = False
 
     def __str__(self) -> str:
         return '('
@@ -68,7 +68,9 @@ class OpenParenToken(Token):
 
 
 class CloseParenToken(Token):
-    expects_operand_after = False
+    starts_expression = False
+    expects_right_operand = False
+    expects_left_operand = True
 
     def __str__(self) -> str:
         return ')'
@@ -113,22 +115,25 @@ class InputParser:
 
         return tokens
 
+    @staticmethod
     def _resolve_operator(self, tokens: list[Token], char: str, prev: Token | None):
         if char == "-":
             self._resolve_minus(tokens, prev)
         else:
             tokens.append(OperatorToken(self.legal_chars[char]))
 
+    @staticmethod
     def _resolve_paren(self, tokens: list[Token], char: str):
         if char == "(":
             tokens.append(OpenParenToken())
         elif char == ")":
             tokens.append(CloseParenToken())
 
+    @staticmethod
     def _resolve_minus(self, tokens: list[Token], prev: Token | None):
         if prev is None or prev.starts_expression:
             tokens.append(OperatorToken(UnaryMinus()))
-        elif prev.expects_operand_after:
+        elif prev.expects_right_operand:
             tokens.append(OperatorToken(SignMinus()))
         else:
             tokens.append(OperatorToken(Subtract()))
