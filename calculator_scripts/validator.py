@@ -57,7 +57,7 @@ class Validator:
             op = token.operator
             if isinstance(op, BinaryOperator):
                 if seen_bin_operator:
-                    raise CustomSyntaxError(f"Two binary operators '{bin_operator}', '{op}' without a seperator at position {i}")
+                    raise CustomSyntaxError(f"Two binary operators '{bin_operator}', '{op}' without a separator (The second one is at position {i})")
                 else:
                     seen_bin_operator = True
                     bin_operator = op
