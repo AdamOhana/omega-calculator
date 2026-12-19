@@ -109,3 +109,14 @@ class Validator:
         if not isinstance(token.operator, operator_type):
             return False
         return True
+
+    def _unary_minus_legal_check(self) -> None:
+        n = len(self.equation)
+        for i, token in enumerate(self.equation):
+            if i == n - 1: break
+            if not Validator._has_operator(token, UnaryMinus): continue
+            nxt = self.equation[i + 1]
+            if not nxt.starts_expression and not isinstance(nxt, NumberToken):
+                raise InternalError(
+                    f"'{token}' at position {i} must be followed by a number, '(' or another unary minus"
+                )
