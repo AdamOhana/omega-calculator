@@ -9,8 +9,8 @@ from error_types import CustomSyntaxError, InputError, InternalError
 class Validator:
     equation: list[Token]
 
-    def __init__(self, legal_chars: dict[str, Operator]):
-        self.legal_set: set[str] = set(legal_chars)
+    def __init__(self, operator_table: dict[str, Operator]):
+        self.legal_set: set[str] = set(operator_table)
 
     def validate(self, equation: list[Token]) -> None:
         self.equation = equation

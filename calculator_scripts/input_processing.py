@@ -88,13 +88,13 @@ class CloseParenToken(Token):
 
 
 class InputParser:
-    def __init__(self, legal_chars: dict):
-        self.legal_chars = legal_chars
+    def __init__(self, operator_table: dict):
+        self.operator_table = operator_table
 
     def clean(self, equation: str) -> str:
         cleaned_equation = remove_whitespace(equation)
         for char in cleaned_equation:
-            if char not in self.legal_chars and not char.isdigit() and char not in ".()":
+            if char not in self.operator_table and not char.isdigit() and char not in ".()":
                 raise InputError(f"Illegal character: {char}")
         return cleaned_equation
 
@@ -127,7 +127,7 @@ class InputParser:
         if char == "-":
             InputParser._resolve_minus(tokens, prev)
         else:
-            tokens.append(OperatorToken(self.legal_chars[char]))
+            tokens.append(OperatorToken(self.operator_table[char]))
 
     @staticmethod
     def _resolve_paren(tokens: list[Token], char: str):
