@@ -43,8 +43,15 @@ class Validator:
                 case OpenParenToken():
                     if not expecting_operand:
                         raise CustomSyntaxError(f"Missing operator before '(' at position {i}")
+                case OperatorToken():
+                    if self._is_prefix(token.operator) and not expecting_operand:
+                        raise CustomSyntaxError(f"Missing operator before '{token}' at position {i}")
 
             expecting_operand = token.expects_right_operand
+
+    @staticmethod
+    def _is_prefix(op: Operator) -> bool:
+        return isinstance(op, UnaryOperator) and op.position == "prefix"
 
     def _multiple_bin_operator_check(self) -> None:
         seen_bin_operator = False
