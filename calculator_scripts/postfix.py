@@ -1,8 +1,8 @@
-from input_processing import (
+from calculator_scripts.input_processing import (
     Token, NumberToken, OperatorToken,
     OpenParenToken, CloseParenToken
 )
-from operators import Operator, UnaryOperator, BinaryOperator
+from calculator_scripts.operators import Operator, UnaryOperator, BinaryOperator
 
 
 def infix_to_postfix(equation: list[Token]) -> list[Token]:

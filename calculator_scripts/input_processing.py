@@ -42,6 +42,7 @@ class NumberToken(Token):
     starts_expression = False
     expects_right_operand = False
     expects_left_operand = False
+
     def __init__(self, value: str):
         try:
             self.value = float(value)
@@ -50,6 +51,7 @@ class NumberToken(Token):
 
     def __str__(self) -> str:
         return str(self.value)
+
     def __repr__(self) -> str:
         return str(self.value)
 
@@ -64,7 +66,6 @@ class OpenParenToken(Token):
 
     def __repr__(self) -> str:
         return '('
-
 
 
 class CloseParenToken(Token):
@@ -106,7 +107,7 @@ class InputParser:
             prev = tokens[-1] if tokens else None
 
             if char in ("(", ")"):
-                self._resolve_paren(tokens, char)
+                InputParser._resolve_paren(tokens, char)
             else:
                 self._resolve_operator(tokens, char, prev)
 
@@ -115,7 +116,6 @@ class InputParser:
 
         return tokens
 
-    @staticmethod
     def _resolve_operator(self, tokens: list[Token], char: str, prev: Token | None):
         if char == "-":
             self._resolve_minus(tokens, prev)
@@ -129,7 +129,6 @@ class InputParser:
         elif char == ")":
             tokens.append(CloseParenToken())
 
-    @staticmethod
     def _resolve_minus(self, tokens: list[Token], prev: Token | None):
         if prev is None or prev.starts_expression:
             tokens.append(OperatorToken(UnaryMinus()))

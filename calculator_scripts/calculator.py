@@ -3,7 +3,7 @@ from calculator_scripts.input_processing import (
     InputParser, Token, OperatorToken,
     NumberToken, OpenParenToken, CloseParenToken
 )
-from postfix import infix_to_postfix, evaluate_postfix
+from calculator_scripts.postfix import infix_to_postfix, evaluate_postfix
 
 
 class Calculator:
