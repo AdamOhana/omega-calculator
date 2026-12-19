@@ -1,3 +1,4 @@
+from calculator_scripts.error_types import InternalError
 from calculator_scripts.input_processing import (
     Token, NumberToken, OperatorToken,
     OpenParenToken, CloseParenToken
@@ -28,13 +29,13 @@ def infix_to_postfix(equation: list[Token]) -> list[Token]:
                 while stack and not isinstance(stack[-1], OpenParenToken):
                     output.append(stack.pop())
                 if not stack:
-                    raise ValueError("Mismatched parentheses")
+                    raise InternalError("Mismatched parentheses")
                 stack.pop()
 
     while stack:
         top = stack.pop()
         if isinstance(top, OpenParenToken):
-            raise ValueError("Mismatched parentheses")
+            raise InternalError("Mismatched parentheses")
         output.append(top)
 
     print(output)

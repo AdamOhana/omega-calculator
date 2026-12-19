@@ -9,12 +9,12 @@ from calculator_scripts.operators import (
     SignMinus,
     Subtract,
 )
-
+from calculator_scripts.error_types import InputError
 
 def remove_whitespace(text: str) -> str:
     text = "".join(text.split())
     if not text:
-        raise ValueError("ERROR: Input text is empty")
+        raise InputError("Input text is empty")
     return text
 
 
@@ -51,7 +51,7 @@ class NumberToken(Token):
         try:
             self.value = float(value)
         except ValueError:
-            raise ValueError(f"Invalid number format: {value}")
+            raise InputError(f"Invalid number format: {value}")
 
     def evaluate_using(self, operands: list[float]) -> None:
         operands.append(self.value)
@@ -95,7 +95,7 @@ class InputParser:
         cleaned_equation = remove_whitespace(equation)
         for char in cleaned_equation:
             if char not in self.legal_chars and not char.isdigit() and char not in ".()":
-                raise ValueError(f"Illegal character: {char}")
+                raise InputError(f"Illegal character: {char}")
         return cleaned_equation
 
     def tokenize(self, equation: str) -> list[Token]:

@@ -4,7 +4,7 @@ class CalculatorError(Exception):
 class InputError(CalculatorError):
     pass
 
-class SyntaxErrorCustom(CalculatorError):
+class CustomSyntaxError(CalculatorError):
     pass
 
 class MathError(CalculatorError):

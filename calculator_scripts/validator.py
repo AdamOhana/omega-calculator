@@ -3,7 +3,7 @@ from input_processing import (
     Token, NumberToken, OperatorToken,
     OpenParenToken, CloseParenToken
 )
-from error_types import SyntaxErrorCustom, InputError, InternalError
+from error_types import CustomSyntaxError, InputError, InternalError
 
 
 class Validator:
@@ -23,15 +23,15 @@ class Validator:
             if isinstance(token, OpenParenToken):
                 open_positions.append(i)
                 if i + 1 < n and isinstance(self.equation[i + 1], CloseParenToken):
-                    raise SyntaxErrorCustom(f"Empty parentheses '()' at {i}")
+                    raise CustomSyntaxError(f"Empty parentheses '()' at {i}")
 
             elif isinstance(token, CloseParenToken):
                 if not open_positions:
-                    raise SyntaxErrorCustom(f"Unmatched ')' with no opening '(' at {i}")
+                    raise CustomSyntaxError(f"Unmatched ')' with no opening '(' at {i}")
                 open_positions.pop()
 
         if open_positions:
-            raise SyntaxErrorCustom(f"Unclosed '(' with no matching ')' at {open_positions[-1]}")
+            raise CustomSyntaxError(f"Unclosed '(' with no matching ')' at {open_positions[-1]}")
 
     def _missing_operator_check(self) -> None:
         expecting_operand = True
@@ -39,7 +39,7 @@ class Validator:
             match token:
                 case NumberToken():
                     if not expecting_operand:
-                        raise SyntaxErrorCustom(f"Missing operator before {token.value} at {i}")
+                        raise CustomSyntaxError(f"Missing operator before {token.value} at {i}")
                     expecting_operand = False
                 case OperatorToken():
                     op = token.operator
@@ -48,7 +48,7 @@ class Validator:
                     expecting_operand = True
                 case OpenParenToken():
                     if not expecting_operand:
-                        raise SyntaxErrorCustom(f"Missing operator before '(' at {i}")
+                        raise CustomSyntaxError(f"Missing operator before '(' at {i}")
                     expecting_operand = True
                 case CloseParenToken():
                     expecting_operand = False
@@ -63,7 +63,7 @@ class Validator:
             op = token.operator
             if isinstance(op, BinaryOperator):
                 if seen_bin_operator:
-                    raise SyntaxErrorCustom(f"Two binary operators '{bin_operator}', '{op}' without a seperator at {i}")
+                    raise CustomSyntaxError(f"Two binary operators '{bin_operator}', '{op}' without a seperator at {i}")
                 else:
                     seen_bin_operator = True
                     bin_operator = op
@@ -74,7 +74,7 @@ class Validator:
                 continue
             if i == 0 or self.equation[i - 1].expects_operand_after:
                 prev = self.equation[i - 1] if i > 0 else "start"
-                raise SyntaxErrorCustom(f"'{token}' at {i} has no left operand (after '{prev}') at {i}")
+                raise CustomSyntaxError(f"'{token}' at {i} has no left operand (after '{prev}') at {i}")
 
     @staticmethod
     def _needs_left_operand(token: Token) -> bool:
@@ -94,7 +94,7 @@ class Validator:
             nxt = self.equation[i + 1] if i + 1 < len(self.equation) else None
             if nxt is None or isinstance(nxt, CloseParenToken):
                 where = "end of expression" if nxt is None else "')'"
-                raise SyntaxErrorCustom(f"'{token}' at {i} has no right operand (before {where})")
+                raise CustomSyntaxError(f"'{token}' at {i} has no right operand (before {where})")
 
     def _unary_minus_invariant_check(self) -> None:
         # Runs after the missing operand checks
