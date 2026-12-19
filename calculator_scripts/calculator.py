@@ -7,21 +7,23 @@ from calculator_scripts.postfix import infix_to_postfix, evaluate_postfix
 
 
 class Calculator:
-    legal_chars: dict[str, Operator] = {
-        '+': Add(),
-        '-': Subtract(),
-        '*': Multiply(),
-        '/': Divide(),
-        '^': Power(),
-        '%': Modulo(),
-        '$': Maximum(),
-        '&': Minimum(),
-        '@': Average(),
-        '~': Negate(),
-        '!': Factorial(),
-    }
-    parser = InputParser(legal_chars)
-    equation: list[Token] = None
+
+    def __init__(self):
+        operator_table: dict[str, Operator] = {
+            '+': Add(),
+            '-': Subtract(),
+            '*': Multiply(),
+            '/': Divide(),
+            '^': Power(),
+            '%': Modulo(),
+            '$': Maximum(),
+            '&': Minimum(),
+            '@': Average(),
+            '~': Negate(),
+            '!': Factorial(),
+        }
+        self.parser = InputParser(operator_table)
+        self.equation: list[Token] | None = None
 
     def set_equation(self, equation: str):
         equation = self.parser.clean(equation)
@@ -30,6 +32,8 @@ class Calculator:
         self.equation = tokens
 
     def calculate(self) -> float:
+        if self.equation is None:
+            return 0
         self.validate()
         postfix_equation = infix_to_postfix(self.equation)
         result = evaluate_postfix(postfix_equation)
