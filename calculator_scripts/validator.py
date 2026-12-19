@@ -42,10 +42,9 @@ class Validator:
                         raise CustomSyntaxError(f"Missing operator before {token.value} at position {i}")
                 case OpenParenToken():
                     if not expecting_operand:
-                        raise CustomSyntaxError(f"Missing operator before '(' at {i}")
-                    expecting_operand = True
-                case CloseParenToken():
-                    expecting_operand = False
+                        raise CustomSyntaxError(f"Missing operator before '(' at position {i}")
+
+            expecting_operand = token.expects_right_operand
 
     def _multiple_bin_operator_check(self) -> None:
         seen_bin_operator = False
