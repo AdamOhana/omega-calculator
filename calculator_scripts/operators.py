@@ -25,6 +25,11 @@ class BinaryOperator(Operator, ABC):
     expects_left_operand = True
     expects_right_operand = True
 
+    def evaluate_using(self, operands: list[float]) -> float:
+        b, a = operands.pop(), operands.pop()
+        self.validate(a, b)
+        return self.compute(a, b)
+
     def validate(self, a: float, b: float) -> None:
         pass
 
@@ -37,6 +42,11 @@ class UnaryOperator(Operator, ABC):
     starts_expression = False
     expects_left_operand = False
     expects_right_operand = False
+
+    def evaluate_using(self, operands: list[float]) -> float:
+        a = operands.pop()
+        self.validate(a)
+        return self.compute(a)
 
     def validate(self, a: float) -> None:
         pass

@@ -31,6 +31,10 @@ class OperatorToken(Token):
         self.expects_right_operand = operator.expects_right_operand
         self.operator = operator
 
+    def evaluate_using(self, operands: list[float]) -> None:
+        result = self.operator.evaluate_using(operands)
+        operands.append(result)
+
     def __str__(self) -> str:
         return str(self.operator)
 
@@ -48,6 +52,9 @@ class NumberToken(Token):
             self.value = float(value)
         except ValueError:
             raise ValueError(f"Invalid number format: {value}")
+
+    def evaluate_using(self, operands: list[float]) -> None:
+        operands.append(self.value)
 
     def __str__(self) -> str:
         return str(self.value)
@@ -118,18 +125,19 @@ class InputParser:
 
     def _resolve_operator(self, tokens: list[Token], char: str, prev: Token | None):
         if char == "-":
-            self._resolve_minus(tokens, prev)
+            InputParser._resolve_minus(tokens, prev)
         else:
             tokens.append(OperatorToken(self.legal_chars[char]))
 
     @staticmethod
-    def _resolve_paren(self, tokens: list[Token], char: str):
+    def _resolve_paren(tokens: list[Token], char: str):
         if char == "(":
             tokens.append(OpenParenToken())
         elif char == ")":
             tokens.append(CloseParenToken())
 
-    def _resolve_minus(self, tokens: list[Token], prev: Token | None):
+    @staticmethod
+    def _resolve_minus(tokens: list[Token], prev: Token | None):
         if prev is None or prev.starts_expression:
             tokens.append(OperatorToken(UnaryMinus()))
         elif prev.expects_right_operand:

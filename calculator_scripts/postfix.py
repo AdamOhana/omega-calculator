@@ -40,24 +40,11 @@ def infix_to_postfix(equation: list[Token]) -> list[Token]:
     print(output)
     return output
 
+
 def evaluate_postfix(postfix_equation: list[Token]) -> float:
     a: float
     b: float
     operands = []
     for token in postfix_equation:
-        match token:
-            case NumberToken():
-                operands.append(token.value)
-            case OperatorToken():
-                operation = token.operator
-                match operation:
-                    case UnaryOperator():
-                        a = operands.pop()
-                        result = operation.compute(a)
-                        operands.append(result)
-                    case BinaryOperator():
-                        b = operands.pop()
-                        a = operands.pop()
-                        result = operation.compute(a, b)
-                        operands.append(result)
+        token.evaluate_using(operands)
     return operands.pop()
