@@ -9,14 +9,21 @@ class Operator(ABC):
     symbol: str
     precedence: int
     arity: int  # 1 or 2
+    starts_expression: bool
+    expects_left_operand: bool
+    expects_right_operand: bool
+
     def __str__(self):
         return self.symbol
+
     def __repr__(self):
         return self.symbol
 
 
 class BinaryOperator(Operator, ABC):
-    arity = 2
+    starts_expression = False
+    expects_left_operand = True
+    expects_right_operand = True
 
     def validate(self, a: float, b: float) -> None:
         pass
@@ -26,8 +33,10 @@ class BinaryOperator(Operator, ABC):
 
 
 class UnaryOperator(Operator, ABC):
-    arity = 1
     position = "prefix"
+    starts_expression = False
+    expects_left_operand = False
+    expects_right_operand = False
 
     def validate(self, a: float) -> None:
         pass
@@ -121,6 +130,7 @@ class Average(BinaryOperator):
 class Negate(UnaryOperator):
     symbol = "~"
     precedence = 6
+    expects_right_operand = True
 
     def compute(self, a: float) -> float:
         return -a
@@ -130,6 +140,7 @@ class Factorial(UnaryOperator):
     symbol = "!"
     precedence = 6
     position = "postfix"
+    expects_left_operand = True
 
     def validate(self, a: float) -> None:
         if a < 0:
@@ -149,6 +160,8 @@ class Factorial(UnaryOperator):
 class UnaryMinus(UnaryOperator):
     symbol = "-"
     precedence = 1
+    starts_expression = True
+    expects_right_operand = True
 
     def compute(self, a: float) -> float:
         return -a
@@ -163,6 +176,7 @@ class UnaryMinus(UnaryOperator):
 class SignMinus(UnaryOperator):
     symbol = "-"
     precedence = 100
+    expects_right_operand = True
 
     def compute(self, a: float) -> float:
         return -a
