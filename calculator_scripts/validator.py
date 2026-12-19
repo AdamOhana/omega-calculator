@@ -120,3 +120,13 @@ class Validator:
                 raise InternalError(
                     f"'{token}' at position {i} must be followed by a number, '(' or another unary minus"
                 )
+
+    def _verify_tilde_check(self) -> None:
+        last_tilde_at = None
+        for i, token in enumerate(self.equation):
+            if last_tilde_at is not None and not (isinstance(token, NumberToken) or Validator._has_operator(token, SignMinus)):
+                raise CustomSyntaxError(f"Tilde '~' at position {last_tilde_at} must be followed by a number or a SignMinus of some number")
+            if Validator._has_operator(token, Negate):
+                last_tilde_at = i
+            if isinstance(token, NumberToken):
+                last_tilde_at = None
