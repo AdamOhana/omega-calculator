@@ -1,9 +1,11 @@
 from calculator_scripts.error_types import InternalError
 from calculator_scripts.input_processing import (
-    Token, NumberToken, OperatorToken,
-    OpenParenToken, CloseParenToken
+    CloseParenToken,
+    NumberToken,
+    OpenParenToken,
+    OperatorToken,
+    Token,
 )
-from calculator_scripts.operators import Operator, UnaryOperator, BinaryOperator
 
 
 def infix_to_postfix(equation: list[Token]) -> list[Token]:
@@ -19,9 +21,12 @@ def infix_to_postfix(equation: list[Token]) -> list[Token]:
                 stack.append(token)
 
             case OperatorToken():
-                while (stack
-                       and isinstance(stack[-1], OperatorToken)
-                       and stack[-1].operator.precedence >= token.operator.precedence):
+                while (
+                    stack
+                    and isinstance(stack[-1], OperatorToken)
+                    and stack[-1].operator.precedence
+                    >= token.operator.precedence
+                ):
                     output.append(stack.pop())
                 stack.append(token)
 
@@ -43,8 +48,6 @@ def infix_to_postfix(equation: list[Token]) -> list[Token]:
 
 
 def evaluate_postfix(postfix_equation: list[Token]) -> float:
-    a: float
-    b: float
     operands = []
     for token in postfix_equation:
         token.evaluate_using(operands)

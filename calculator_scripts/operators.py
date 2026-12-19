@@ -84,7 +84,8 @@ class Divide(BinaryOperator):
     precedence = 2
 
     def validate(self, a: float, b: float) -> None:
-        if b == 0: raise ZeroDivisionError
+        if b == 0:
+            raise ZeroDivisionError
 
     def compute(self, a: float, b: float) -> float:
         return a / b
@@ -95,8 +96,10 @@ class Power(BinaryOperator):
     precedence = 3
 
     def validate(self, a: float, b: float) -> None:
-        if a == b == 0: raise MathError("0^0 is undefined")
-        if a == 0 and b < 0: raise MathError("0^neg is undefined")
+        if a == b == 0:
+            raise MathError("0^0 is undefined")
+        if a == 0 and b < 0:
+            raise MathError("0^neg is undefined")
 
     def compute(self, a: float, b: float) -> float:
         return pow(a, b)
@@ -107,7 +110,8 @@ class Modulo(BinaryOperator):
     precedence = 4
 
     def validate(self, a: float, b: float) -> None:
-        if b == 0: raise MathError("a % 0 is undefined")
+        if b == 0:
+            raise MathError("a % 0 is undefined")
 
     def compute(self, a: float, b: float) -> float:
         return a % b

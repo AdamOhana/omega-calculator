@@ -1,15 +1,15 @@
 """helper for validating and preparing user input"""
+
 from abc import ABC
 
+from calculator_scripts.error_types import InputError
 from calculator_scripts.operators import (
     Operator,
-    BinaryOperator,
-    UnaryOperator,
-    UnaryMinus,
     SignMinus,
     Subtract,
+    UnaryMinus,
 )
-from calculator_scripts.error_types import InputError
+
 
 def remove_whitespace(text: str) -> str:
     text = "".join(text.split())
@@ -69,10 +69,10 @@ class OpenParenToken(Token):
     expects_left_operand = False
 
     def __str__(self) -> str:
-        return '('
+        return "("
 
     def __repr__(self) -> str:
-        return '('
+        return "("
 
 
 class CloseParenToken(Token):
@@ -81,10 +81,10 @@ class CloseParenToken(Token):
     expects_left_operand = True
 
     def __str__(self) -> str:
-        return ')'
+        return ")"
 
     def __repr__(self) -> str:
-        return ')'
+        return ")"
 
 
 class InputParser:
@@ -94,7 +94,11 @@ class InputParser:
     def clean(self, equation: str) -> str:
         cleaned_equation = remove_whitespace(equation)
         for char in cleaned_equation:
-            if char not in self.operator_table and not char.isdigit() and char not in ".()":
+            if (
+                char not in self.operator_table
+                and not char.isdigit()
+                and char not in ".()"
+            ):
                 raise InputError(f"Illegal character: {char}")
         return cleaned_equation
 
@@ -123,7 +127,7 @@ class InputParser:
 
         return tokens
 
-    def _resolve_operator(self, tokens: list[Token], char: str, prev: Token | None):
+    def _resolve_operator(self, tokens: list[Token], char: str, prev: Token):
         if char == "-":
             InputParser._resolve_minus(tokens, prev)
         else:

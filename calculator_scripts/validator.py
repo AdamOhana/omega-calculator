@@ -1,16 +1,25 @@
-from calculator_scripts.operators import Operator, UnaryOperator, BinaryOperator, UnaryMinus, SignMinus, Negate
-from calculator_scripts.input_processing import (
-    Token, NumberToken, OperatorToken,
-    OpenParenToken, CloseParenToken
-)
 from calculator_scripts.error_types import CustomSyntaxError, InternalError
+from calculator_scripts.input_processing import (
+    CloseParenToken,
+    NumberToken,
+    OpenParenToken,
+    OperatorToken,
+    Token,
+)
+from calculator_scripts.operators import (
+    BinaryOperator,
+    Negate,
+    Operator,
+    SignMinus,
+    UnaryMinus,
+    UnaryOperator,
+)
 
 
 class Validator:
     equation: list[Token]
 
-    def __init__(self, operator_table: dict[str, Operator]):
-        self.legal_set: set[str] = set(operator_table)
+    def __init__(self):
         self._checks = [
             self._parentheses_check,
             self._missing_operator_check,
@@ -19,7 +28,7 @@ class Validator:
             self._missing_right_operand_check,
             self._unary_minus_invariant_check,
             self._unary_minus_legal_check,
-            self._verify_tilde_check
+            self._verify_tilde_check,
         ]
 
     def validate(self, equation: list[Token]) -> None:
@@ -34,16 +43,25 @@ class Validator:
         for i, token in enumerate(self.equation):
             if isinstance(token, OpenParenToken):
                 open_positions.append(i)
-                if i + 1 < n and isinstance(self.equation[i + 1], CloseParenToken):
-                    raise CustomSyntaxError(f"Empty parentheses '()' at position {i}")
+                if i + 1 < n and isinstance(
+                    self.equation[i + 1], CloseParenToken
+                ):
+                    raise CustomSyntaxError(
+                        f"Empty parentheses '()' at position {i}"
+                    )
 
             elif isinstance(token, CloseParenToken):
                 if not open_positions:
-                    raise CustomSyntaxError(f"Unmatched ')' with no opening '(' at position {i}")
+                    raise CustomSyntaxError(
+                        f"Unmatched ')' with no opening '(' at position {i}"
+                    )
                 open_positions.pop()
 
         if open_positions:
-            raise CustomSyntaxError(f"Unclosed '(' with no matching ')' at position {open_positions[-1]}")
+            raise CustomSyntaxError(
+                f"Unclosed '(' with no matching ')' "
+                f"at position {open_positions[-1]}"
+            )
 
     def _missing_operator_check(self) -> None:
         expecting_operand = True
@@ -51,13 +69,24 @@ class Validator:
             match token:
                 case NumberToken():
                     if not expecting_operand:
-                        raise CustomSyntaxError(f"Missing operator before {token.value} at position {i}")
+                        raise CustomSyntaxError(
+                            f"Missing operator before {token.value} "
+                            f"at position {i}"
+                        )
                 case OpenParenToken():
                     if not expecting_operand:
-                        raise CustomSyntaxError(f"Missing operator before '(' at position {i}")
+                        raise CustomSyntaxError(
+                            f"Missing operator before '(' at position {i}"
+                        )
                 case OperatorToken():
-                    if self._is_prefix(token.operator) and not expecting_operand:
-                        raise CustomSyntaxError(f"Missing operator before '{token}' at position {i}")
+                    if (
+                        self._is_prefix(token.operator)
+                        and not expecting_operand
+                    ):
+                        raise CustomSyntaxError(
+                            f"Missing operator before '{token}' "
+                            f"at position {i}"
+                        )
 
             expecting_operand = token.expects_right_operand
 
@@ -76,7 +105,10 @@ class Validator:
             if isinstance(op, BinaryOperator):
                 if seen_bin_operator:
                     raise CustomSyntaxError(
-                        f"Two binary operators '{bin_operator}', '{op}' without a separator (The second one is at position {i})")
+                        f"Two binary operators '{bin_operator}', '{op}' "
+                        f"without a separator "
+                        f"(The second one is at position {i})"
+                    )
                 else:
                     seen_bin_operator = True
                     bin_operator = op
@@ -87,7 +119,10 @@ class Validator:
                 continue
             if i == 0 or self.equation[i - 1].expects_right_operand:
                 prev = self.equation[i - 1] if i > 0 else "start"
-                raise CustomSyntaxError(f"'{token}' at position {i} has no left operand (after '{prev}')")
+                raise CustomSyntaxError(
+                    f"'{token}' at position {i} has no left operand "
+                    f"(after '{prev}')"
+                )
 
     def _missing_right_operand_check(self) -> None:
         for i, token in enumerate(self.equation):
@@ -98,7 +133,10 @@ class Validator:
             nxt = self.equation[i + 1] if i + 1 < len(self.equation) else None
             if nxt is None or isinstance(nxt, CloseParenToken):
                 where = "end of expression" if nxt is None else "')'"
-                raise CustomSyntaxError(f"'{token}' at position {i} has no right operand (before {where})")
+                raise CustomSyntaxError(
+                    f"'{token}' at position {i} has no right operand "
+                    f"(before {where})"
+                )
 
     def _unary_minus_invariant_check(self) -> None:
         # Runs after the missing operand checks
@@ -107,11 +145,16 @@ class Validator:
             if i == 0 or not self._has_operator(token, UnaryMinus):
                 continue
             if i == n - 1:
-                raise InternalError(f"'{token}' at position {i} cannot end an equation")
+                raise InternalError(
+                    f"'{token}' at position {i} cannot end an equation"
+                )
 
             prev = self.equation[i - 1]
             if not prev.starts_expression:
-                raise InternalError(f"'{token}' at position {i} is not at the start of an expression")
+                raise InternalError(
+                    f"'{token}' at position {i} "
+                    f"is not at the start of an expression"
+                )
 
     @staticmethod
     def _has_operator(token: Token, operator_type: type) -> bool:
@@ -124,21 +167,30 @@ class Validator:
     def _unary_minus_legal_check(self) -> None:
         n = len(self.equation)
         for i, token in enumerate(self.equation):
-            if i == n - 1: break
-            if not Validator._has_operator(token, UnaryMinus): continue
+            if i == n - 1:
+                break
+            if not Validator._has_operator(token, UnaryMinus):
+                continue
             nxt = self.equation[i + 1]
             if not nxt.starts_expression and not isinstance(nxt, NumberToken):
-                raise InternalError(
-                    f"'{token}' at position {i} must be followed by a number, '(' or another unary minus"
+                raise CustomSyntaxError(
+                    f"'{token}' at position {i} "
+                    f"must be followed by a number, '(' "
+                    f"or another unary minus"
                 )
 
     def _verify_tilde_check(self) -> None:
         last_tilde_at = None
         for i, token in enumerate(self.equation):
             if last_tilde_at is not None and not (
-                    isinstance(token, NumberToken) or Validator._has_operator(token, SignMinus)):
+                isinstance(token, NumberToken)
+                or self._has_operator(token, SignMinus)
+            ):
                 raise CustomSyntaxError(
-                    f"Tilde '~' at position {last_tilde_at} must be followed by a number or a SignMinus of some number")
+                    f"Tilde '~' at position {last_tilde_at} "
+                    f"must be followed by a number or "
+                    f"a SignMinus of some number"
+                )
             if Validator._has_operator(token, Negate):
                 last_tilde_at = i
             if isinstance(token, NumberToken):
