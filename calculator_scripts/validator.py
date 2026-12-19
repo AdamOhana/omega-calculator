@@ -1,9 +1,9 @@
-from calculator_scripts.operators import Operator, UnaryOperator, BinaryOperator, UnaryMinus
+from calculator_scripts.operators import Operator, UnaryOperator, BinaryOperator, UnaryMinus, SignMinus, Negate
 from calculator_scripts.input_processing import (
     Token, NumberToken, OperatorToken,
     OpenParenToken, CloseParenToken
 )
-from calculator_scripts.error_types import CustomSyntaxError, InputError, InternalError
+from calculator_scripts.error_types import CustomSyntaxError, InternalError
 
 
 class Validator:
@@ -11,9 +11,22 @@ class Validator:
 
     def __init__(self, operator_table: dict[str, Operator]):
         self.legal_set: set[str] = set(operator_table)
+        self._checks = [
+            self._parentheses_check,
+            self._missing_operator_check,
+            self._multiple_bin_operator_check,
+            self._missing_left_operand_check,
+            self._missing_right_operand_check,
+            self._unary_minus_invariant_check,
+            self._unary_minus_legal_check,
+            self._verify_tilde_check
+        ]
 
     def validate(self, equation: list[Token]) -> None:
         self.equation = equation
+        for check in self._checks:
+            check()
+
 
     def _parentheses_check(self) -> None:
         open_positions: list[int] = []
