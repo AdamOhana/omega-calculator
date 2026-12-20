@@ -88,7 +88,6 @@ class UnaryOperator(Operator, ABC):
         """Return the result of applying the operator on a."""
 
 
-
 class Add(BinaryOperator):
     """The addition operator."""
 
@@ -219,10 +218,10 @@ class Negate(UnaryOperator):
 class Factorial(UnaryOperator):
     """The factorial operator.
 
-        Raises MathError on:
-            Factorial of a negative number.
-            Factorial of a noninteger.
-            Factorial whose result might trigger OverflowError
+    Raises MathError on:
+        Factorial of a negative number.
+        Factorial of a noninteger.
+        Factorial whose result might trigger OverflowError
     """
 
     symbol = "!"

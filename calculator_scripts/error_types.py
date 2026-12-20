@@ -1,7 +1,8 @@
 """Custom Error types for the different calculator scripts.
 
-    All error types inherit the general CalculatorError class.
+All error types inherit the general CalculatorError class.
 """
+
 
 class CalculatorError(Exception):
     """Generic Calculator Error class.
