@@ -1,9 +1,25 @@
+"""Operator classes for the calculator.
+
+Every operator inherits the base Operator class.
+"""
+
 from abc import ABC, abstractmethod
 
 from calculator_scripts.error_types import MathError
 
 
 class Operator(ABC):
+    """Abstract base class for all operators.
+
+    Attributes:
+        symbol: The char representing the operator.
+        precedence: The integer representing the precedence of the operator.
+        arity: Represents how many operands are required for the operator.
+        starts_expression: True if the operator can start a new expression.
+        expects_left_operand: True if the operator expects an operand before.
+        expects_right_operand: True if the operator expects an operand after.
+    """
+
     symbol: str
     precedence: int
     arity: int  # 1 or 2
@@ -19,45 +35,63 @@ class Operator(ABC):
 
 
 class BinaryOperator(Operator, ABC):
+    """Abstract base class for all binary operators."""
+
     starts_expression = False
     expects_left_operand = True
     expects_right_operand = True
 
     def evaluate_using(self, operands: list[float]) -> float:
+        """Evaluate the 2 top operands in the stack using a binary operator.
+
+        The operands stack is modified in place.
+        """
         b, a = operands.pop(), operands.pop()
         self._validate(a, b)
         return self._compute(a, b)
 
-    def validate(self, a: float, b: float) -> None:
-        pass
     def _validate(self, a: float, b: float) -> None:
+        """Check the operands before computing, override to raise MathError."""
 
     @abstractmethod
-    def compute(self, a: float, b: float) -> float: ...
     def _compute(self, a: float, b: float) -> float:
+        """Return the result of applying the operator on a and b."""
 
 
 class UnaryOperator(Operator, ABC):
+    """Abstract base class for all unary operators.
+
+    Attributes:
+        position: Where the operator sits relative to its operand.
+            Either "prefix" or "postfix"
+    """
+
     position = "prefix"
     starts_expression = False
     expects_left_operand = False
     expects_right_operand = False
 
     def evaluate_using(self, operands: list[float]) -> float:
+        """Evaluate the top operand in the stack using a unary operator.
+
+        The operands stack is modified in place.
+        """
         a = operands.pop()
         self._validate(a)
         return self._compute(a)
 
-    def validate(self, a: float) -> None:
-        pass
     def _validate(self, a: float) -> None:
+        """Check the operands before computing, override to raise MathError."""
 
     @abstractmethod
-    def compute(self, a: float) -> float: ...
     def _compute(self, a: float) -> float:
+        """Return the result of applying the operator on a."""
+
 
 
 class Add(BinaryOperator):
+    """The addition operator."""
+
     symbol = "+"
     precedence = 1
 
@@ -66,6 +100,8 @@ class Add(BinaryOperator):
 
 
 class Subtract(BinaryOperator):
+    """The subtraction operator (binary)."""
+
     symbol = "-"
     precedence = 1
 
@@ -74,6 +110,8 @@ class Subtract(BinaryOperator):
 
 
 class Multiply(BinaryOperator):
+    """The multiplication operator."""
+
     symbol = "*"
     precedence = 2
 
@@ -82,6 +120,11 @@ class Multiply(BinaryOperator):
 
 
 class Divide(BinaryOperator):
+    """The division operator.
+
+    Raises MathError on division by zero.
+    """
+
     symbol = "/"
     precedence = 2
 
@@ -94,6 +137,11 @@ class Divide(BinaryOperator):
 
 
 class Power(BinaryOperator):
+    """The power operator.
+
+    Raises MathError for 0^0 and for 0 raised to a negative power
+    """
+
     symbol = "^"
     precedence = 3
 
@@ -108,6 +156,11 @@ class Power(BinaryOperator):
 
 
 class Modulo(BinaryOperator):
+    """The modulo operator.
+
+    Raises MathError on modulo 0.
+    """
+
     symbol = "%"
     precedence = 4
 
@@ -120,6 +173,8 @@ class Modulo(BinaryOperator):
 
 
 class Maximum(BinaryOperator):
+    """The maximum operator."""
+
     symbol = "$"
     precedence = 5
 
@@ -128,14 +183,18 @@ class Maximum(BinaryOperator):
 
 
 class Minimum(BinaryOperator):
+    """The minimum operator."""
+
     symbol = "&"
     precedence = 5
 
-    def compute(self, a: float, b: float) -> float:
+    def _compute(self, a: float, b: float) -> float:
         return b if a > b else a
 
 
 class Average(BinaryOperator):
+    """The average operator."""
+
     symbol = "@"
     precedence = 5
 
@@ -144,6 +203,11 @@ class Average(BinaryOperator):
 
 
 class Negate(UnaryOperator):
+    """The negate operator.
+
+    Only one negate operator is allowed per operand
+    """
+
     symbol = "~"
     precedence = 6
     expects_right_operand = True
@@ -153,6 +217,14 @@ class Negate(UnaryOperator):
 
 
 class Factorial(UnaryOperator):
+    """The factorial operator.
+
+        Raises MathError on:
+            Factorial of a negative number.
+            Factorial of a noninteger.
+            Factorial whose result might trigger OverflowError
+    """
+
     symbol = "!"
     precedence = 6
     position = "postfix"
@@ -175,6 +247,12 @@ class Factorial(UnaryOperator):
 
 
 class UnaryMinus(UnaryOperator):
+    """The unary minus operator (unary).
+
+    Can only appear at the start of an equation, an expression,
+    or following another unary minus.
+    """
+
     symbol = "-"
     precedence = 1
     starts_expression = True
@@ -191,6 +269,12 @@ class UnaryMinus(UnaryOperator):
 
 
 class SignMinus(UnaryOperator):
+    """The sign minus operator (unary).
+
+    Can only appear after another operator and before an operand/expression.
+    Bounds itself to the operand, therefore has a high precedence.
+    """
+
     symbol = "-"
     precedence = 100
     expects_right_operand = True
@@ -206,6 +290,11 @@ class SignMinus(UnaryOperator):
 
 
 class Sum(UnaryOperator):
+    """The Sum operator (unary).
+
+    Returns the sum of digits in an operand.
+    """
+
     symbol = "#"
     precedence = 6
     position = "postfix"
