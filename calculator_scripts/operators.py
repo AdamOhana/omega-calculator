@@ -157,20 +157,21 @@ class Factorial(UnaryOperator):
     precedence = 6
     position = "postfix"
     expects_left_operand = True
+    MAX_ARGUMENT = 170  # Largest n whose n! fits in a float.
 
     def _validate(self, a: float) -> None:
         if a < 0:
             raise MathError("factorial of a negative number is undefined")
         if not float(a).is_integer():
             raise MathError("factorial of a non-integer is undefined")
-        if a > 1000:
+        if a > self.MAX_ARGUMENT:
             raise MathError("factorial argument too large")
 
     def _compute(self, a: float) -> float:
         fact = 1
         for i in range(1, int(a) + 1):
             fact *= i
-        return fact
+        return float(fact)
 
 
 class UnaryMinus(UnaryOperator):
