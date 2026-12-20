@@ -13,10 +13,10 @@ class Operator(ABC):
     expects_left_operand: bool
     expects_right_operand: bool
 
-    def __str__(self):
+    def __str__(self) -> str:
         return self.symbol
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         return self.symbol
 
 
@@ -27,14 +27,16 @@ class BinaryOperator(Operator, ABC):
 
     def evaluate_using(self, operands: list[float]) -> float:
         b, a = operands.pop(), operands.pop()
-        self.validate(a, b)
-        return self.compute(a, b)
+        self._validate(a, b)
+        return self._compute(a, b)
 
     def validate(self, a: float, b: float) -> None:
         pass
+    def _validate(self, a: float, b: float) -> None:
 
     @abstractmethod
     def compute(self, a: float, b: float) -> float: ...
+    def _compute(self, a: float, b: float) -> float:
 
 
 class UnaryOperator(Operator, ABC):
@@ -45,21 +47,23 @@ class UnaryOperator(Operator, ABC):
 
     def evaluate_using(self, operands: list[float]) -> float:
         a = operands.pop()
-        self.validate(a)
-        return self.compute(a)
+        self._validate(a)
+        return self._compute(a)
 
     def validate(self, a: float) -> None:
         pass
+    def _validate(self, a: float) -> None:
 
     @abstractmethod
     def compute(self, a: float) -> float: ...
+    def _compute(self, a: float) -> float:
 
 
 class Add(BinaryOperator):
     symbol = "+"
     precedence = 1
 
-    def compute(self, a: float, b: float) -> float:
+    def _compute(self, a: float, b: float) -> float:
         return a + b
 
 
@@ -67,7 +71,7 @@ class Subtract(BinaryOperator):
     symbol = "-"
     precedence = 1
 
-    def compute(self, a: float, b: float) -> float:
+    def _compute(self, a: float, b: float) -> float:
         return a - b
 
 
@@ -75,7 +79,7 @@ class Multiply(BinaryOperator):
     symbol = "*"
     precedence = 2
 
-    def compute(self, a: float, b: float) -> float:
+    def _compute(self, a: float, b: float) -> float:
         return a * b
 
 
@@ -83,11 +87,11 @@ class Divide(BinaryOperator):
     symbol = "/"
     precedence = 2
 
-    def validate(self, a: float, b: float) -> None:
+    def _validate(self, a: float, b: float) -> None:
         if b == 0:
             raise ZeroDivisionError
 
-    def compute(self, a: float, b: float) -> float:
+    def _compute(self, a: float, b: float) -> float:
         return a / b
 
 
@@ -95,13 +99,13 @@ class Power(BinaryOperator):
     symbol = "^"
     precedence = 3
 
-    def validate(self, a: float, b: float) -> None:
+    def _validate(self, a: float, b: float) -> None:
         if a == b == 0:
             raise MathError("0^0 is undefined")
         if a == 0 and b < 0:
             raise MathError("0^neg is undefined")
 
-    def compute(self, a: float, b: float) -> float:
+    def _compute(self, a: float, b: float) -> float:
         return pow(a, b)
 
 
@@ -109,11 +113,11 @@ class Modulo(BinaryOperator):
     symbol = "%"
     precedence = 4
 
-    def validate(self, a: float, b: float) -> None:
+    def _validate(self, a: float, b: float) -> None:
         if b == 0:
             raise MathError("a % 0 is undefined")
 
-    def compute(self, a: float, b: float) -> float:
+    def _compute(self, a: float, b: float) -> float:
         return a % b
 
 
@@ -121,7 +125,7 @@ class Maximum(BinaryOperator):
     symbol = "$"
     precedence = 5
 
-    def compute(self, a: float, b: float) -> float:
+    def _compute(self, a: float, b: float) -> float:
         return a if a > b else b
 
 
@@ -137,7 +141,7 @@ class Average(BinaryOperator):
     symbol = "@"
     precedence = 5
 
-    def compute(self, a: float, b: float) -> float:
+    def _compute(self, a: float, b: float) -> float:
         return (a + b) / 2
 
 
@@ -146,7 +150,7 @@ class Negate(UnaryOperator):
     precedence = 6
     expects_right_operand = True
 
-    def compute(self, a: float) -> float:
+    def _compute(self, a: float) -> float:
         return -a
 
 
@@ -156,7 +160,7 @@ class Factorial(UnaryOperator):
     position = "postfix"
     expects_left_operand = True
 
-    def validate(self, a: float) -> None:
+    def _validate(self, a: float) -> None:
         if a < 0:
             raise MathError("factorial of a negative number is undefined")
         if not float(a).is_integer():
@@ -164,7 +168,7 @@ class Factorial(UnaryOperator):
         if a > 1000:
             raise MathError("factorial argument too large")
 
-    def compute(self, a: float) -> float:
+    def _compute(self, a: float) -> float:
         fact = 1
         for i in range(1, int(a) + 1):
             fact *= i
@@ -177,13 +181,13 @@ class UnaryMinus(UnaryOperator):
     starts_expression = True
     expects_right_operand = True
 
-    def compute(self, a: float) -> float:
+    def _compute(self, a: float) -> float:
         return -a
 
-    def __str__(self):
+    def __str__(self) -> str:
         return "-unary"
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         return "-unary"
 
 
@@ -192,13 +196,13 @@ class SignMinus(UnaryOperator):
     precedence = 100
     expects_right_operand = True
 
-    def compute(self, a: float) -> float:
+    def _compute(self, a: float) -> float:
         return -a
 
-    def __str__(self):
+    def __str__(self) -> str:
         return "-sign"
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         return "-sign"
 
 
@@ -207,7 +211,7 @@ class Sum(UnaryOperator):
     precedence = 6
     position = "postfix"
 
-    def compute(self, a: float) -> float:
+    def _compute(self, a: float) -> float:
         sign: int = 1 if a >= 0 else -1
         number = str(abs(a))
         digits = []
