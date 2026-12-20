@@ -1,8 +1,6 @@
 from abc import ABC, abstractmethod
 
-
-class MathError(Exception):
-    pass
+from calculator_scripts.error_types import MathError
 
 
 class Operator(ABC):
@@ -89,7 +87,7 @@ class Divide(BinaryOperator):
 
     def _validate(self, a: float, b: float) -> None:
         if b == 0:
-            raise ZeroDivisionError
+            raise MathError(f"Division by 0 is undefined ({a}/{b})")
 
     def _compute(self, a: float, b: float) -> float:
         return a / b
