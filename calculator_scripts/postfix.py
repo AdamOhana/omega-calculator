@@ -62,7 +62,7 @@ def infix_to_postfix(equation: list[Token]) -> list[Token]:
 
 def evaluate_postfix(postfix_equation: list[Token]) -> float:
     """Evaluate a postfix equation (in the form of a token list)
-    and returns the result.
+    and return the result.
 
     Operands are pushed onto the operand stack.
     When an operator is encountered, pass the current operand stack to
@@ -75,7 +75,11 @@ def evaluate_postfix(postfix_equation: list[Token]) -> float:
     operands = []
     for token in postfix_equation:
         token.evaluate_using(operands)
+        if operands and operands[-1] in (float('inf'), float('-inf')):
+            raise InternalError("Number too large to evaluate")
 
     if len(operands) != 1:
-        raise InternalError("Could not evaluate postfix equation correctly")
+        raise InternalError(
+            "Could not evaluate postfix equation correctly"
+        )
     return round(operands.pop(), 5)
