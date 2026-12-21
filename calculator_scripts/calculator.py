@@ -52,7 +52,7 @@ class Calculator:
     def calculate(self) -> float:
         if self.equation is None:
             return 0
-        self.validate()
+        self._validate()
         print(self.equation)
         self.equation = self._collapse_minuses(self.equation)
         postfix_equation = infix_to_postfix(self.equation)
@@ -90,5 +90,5 @@ class Calculator:
                 result.append(token)
         return result
 
-    def validate(self) -> None:
+    def _validate(self) -> None:
         self.validator.validate(self.equation)
