@@ -39,7 +39,7 @@ def infix_to_postfix(equation: list[Token]) -> list[Token]:
                     stack
                     and isinstance(stack[-1], OperatorToken)
                     and stack[-1].operator.precedence
-                        >= token.operator.precedence
+                    >= token.operator.precedence
                 ):
                     output.append(stack.pop())
                 stack.append(token)

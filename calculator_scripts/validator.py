@@ -29,8 +29,8 @@ class Validator:
             Note: the order of the check matter,
             if you want to add new checks, add them to the bottom of the list.
         equation: The equation currently being validated.
-
     """
+
     equation: list[Token]
 
     def __init__(self):
