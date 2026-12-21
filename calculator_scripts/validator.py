@@ -169,7 +169,7 @@ class Validator:
         for i, token in enumerate(self.equation):
             if i == n - 1:
                 break
-            if not Validator._has_operator(token, UnaryMinus):
+            if not self._has_operator(token, UnaryMinus):
                 continue
             nxt = self.equation[i + 1]
             if not nxt.starts_expression and not isinstance(nxt, NumberToken):
@@ -191,7 +191,7 @@ class Validator:
                     f"must be followed by a number or "
                     f"a SignMinus of some number"
                 )
-            if Validator._has_operator(token, Negate):
+            if self._has_operator(token, Negate):
                 last_tilde_at = i
             if isinstance(token, NumberToken):
                 last_tilde_at = None
