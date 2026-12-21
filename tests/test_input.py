@@ -70,3 +70,79 @@ def test_complex_equations(equation: str, expected: float) -> None:
     calculator = Calculator()
     calculator.set_equation(equation)
     assert calculator.calculate() == pytest.approx(expected)
+
+
+EDGE_CASE_ERRORS = [
+    # Input errors
+    ("asd", InputError),
+    ("1.2.4 + 1", InputError),
+    ("1e3", InputError),
+
+    # Math errors
+    ("1/0", MathError),
+    ("0^-2", MathError),
+    ("0^0", MathError),
+    ("180!", MathError),
+    ("4.6!", MathError),
+    ("(-12)!", MathError),
+    ("0/0", MathError),
+    ("5%0", MathError),
+
+    # Syntax errors, to see more about the checks refer to validator.py
+    # Parenthesis check
+    (")(", CustomSyntaxError),
+    ("((2+3)", CustomSyntaxError),
+    ("2+(3*(4+5)", CustomSyntaxError),
+    ("(())", CustomSyntaxError),
+    ("5*()", CustomSyntaxError),
+
+    # Missing operator
+    ("3(4)", CustomSyntaxError),
+    ("(2)(3)", CustomSyntaxError),
+    ("(2)3", CustomSyntaxError),
+    ("5!(2)", CustomSyntaxError),
+    ("5!~3", CustomSyntaxError),
+    ("3~4", CustomSyntaxError),
+
+    # Multiple binary operators
+    ("3*/4", CustomSyntaxError),
+    ("3^%2", CustomSyntaxError),
+    ("8$&3", CustomSyntaxError),
+    ("5@*2", CustomSyntaxError),
+
+    # Missing left operand
+    ("/3", CustomSyntaxError),
+    ("^2", CustomSyntaxError),
+    ("(*3)", CustomSyntaxError),
+    ("2+(!)", CustomSyntaxError),
+    ("5+!", CustomSyntaxError),
+    ("(#)", CustomSyntaxError),
+    ("2*#3", CustomSyntaxError),
+
+    # Missing right operand
+    ("(3+)", CustomSyntaxError),
+    ("2+3-", CustomSyntaxError),
+    ("5@", CustomSyntaxError),
+    ("(5$)", CustomSyntaxError),
+    ("(~)", CustomSyntaxError),
+    ("2*~", CustomSyntaxError),
+
+    # Unary minus checks
+    ("-*3", CustomSyntaxError),
+    ("-!", CustomSyntaxError),
+    ("(-/2)", CustomSyntaxError),
+    ("---~-2", CustomSyntaxError),
+
+    # Tilde checks
+    ("~(5)", CustomSyntaxError),
+    ("~~5", CustomSyntaxError),
+    ("~-(5)", CustomSyntaxError),
+]
+
+
+@pytest.mark.parametrize("equation, expected_error", EDGE_CASE_ERRORS)
+def test_edge_case_errors(equation, expected_error) -> None:
+    calculator = Calculator()
+    with pytest.raises(expected_error):
+        calculator.set_equation(equation)
+        calculator.calculate()
