@@ -36,10 +36,10 @@ class Validator:
     def __init__(self):
         self._checks = [
             self._parentheses_check,
-            self._missing_operator_check,
             self._multiple_bin_operator_check,
             self._missing_left_operand_check,
             self._missing_right_operand_check,
+            self._missing_operator_check,
             self._unary_minus_invariant_check,
             self._unary_minus_legal_check,
             self._verify_tilde_check,
