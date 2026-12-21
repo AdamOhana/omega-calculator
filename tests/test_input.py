@@ -154,3 +154,54 @@ def test_edge_case_errors(equation, expected_error) -> None:
     with pytest.raises(expected_error):
         calculator.set_equation(equation)
         calculator.calculate()
+
+EDGE_CASE_VALID = [
+    ("360/12/3", 10),
+    ("250-70-40", 140),
+    ("25-8+6", 23),
+    ("8*6/12", 4),
+    ("180/9*2", 40),
+
+    ("--11", 11),
+    ("9--7", 16),
+    ("9---7", 2),
+    ("9-(-7)", 16),
+    ("-(-12)", 12),
+    ("-5^2", -25),
+    ("(-5)^2", 25),
+    ("4+-5^2", 29),
+    ("5^-2", 0.04),
+
+    ("0!", 1),
+    ("1!", 1),
+    ("3!!", 720),
+    ("(4!)!", 620448401733239439360000),
+    ("8!/7!", 8),
+    ("~-3!", 6),
+
+    ("~0!", 1),
+    ("~6+9", 3),
+    ("5+~6", -1),
+    ("~6*4", -24),
+    ("~-9", 9),
+    ("5*~-6", 30),
+
+    ("(((63)))", 63),
+    ("((18+12)*(8-5))", 90),
+    ("((((4+4)+4)+4)+4)", 20),
+    ("((6))*((7))", 42),
+
+    ("0^9", 0),
+    ("9^0", 1),
+    ("0/9", 0),
+    ("0*168", 0),
+    ("12/0.4", 30),
+    ("0.6+0.7", 1.3),
+]
+
+
+@pytest.mark.parametrize("equation, expected", EDGE_CASE_VALID)
+def test_valid_edge_cases(equation: str, expected: float) -> None:
+    calculator = Calculator()
+    calculator.set_equation(equation)
+    assert calculator.calculate() == pytest.approx(expected)
