@@ -1,9 +1,16 @@
 from calculator_scripts.calculator import Calculator
 
-calc = Calculator()
-try:
-    calc.set_equation("3++4")
-    print(calc.calculate())
+if __name__ == '__main__':
+    calc = Calculator()
 
-except Exception as e:
-    print(e)
+    print("Enter 'DONE' to exit")
+    while True:
+        try:
+            equation: str = input("Enter equation: ")
+            if equation.upper() == "DONE":
+                break
+            calc.set_equation(equation)
+            print("Result:", calc.calculate())
+
+        except Exception as e:
+            print("Error:", e)
