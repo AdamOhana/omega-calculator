@@ -1,6 +1,7 @@
 from calculator_scripts.calculator import Calculator
+from calculator_scripts.error_types import CalculatorError
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     calc = Calculator()
 
     print("Enter 'DONE' to exit")
@@ -11,6 +12,5 @@ if __name__ == '__main__':
                 break
             calc.set_equation(equation)
             print("Result:", calc.calculate())
-
-        except Exception as e:
+        except CalculatorError as e:
             print("Error:", e)
