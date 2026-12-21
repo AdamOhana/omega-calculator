@@ -297,6 +297,7 @@ class Sum(UnaryOperator):
     symbol = "#"
     precedence = 6
     position = "postfix"
+    expects_left_operand = True
 
     def _compute(self, a: float) -> float:
         sign: int = 1 if a >= 0 else -1
