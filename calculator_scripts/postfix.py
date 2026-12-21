@@ -1,3 +1,6 @@
+"""A module for handling infix expressions, turning them into postfix
+and evaluating them."""
+
 from calculator_scripts.error_types import InternalError
 from calculator_scripts.input_processing import (
     CloseParenToken,
@@ -9,6 +12,17 @@ from calculator_scripts.input_processing import (
 
 
 def infix_to_postfix(equation: list[Token]) -> list[Token]:
+    """Converts an infix expression into a postfix expression.
+
+    Numbers go to the output right away.
+    Operators wait on a stack until an operator of lower or equal
+    precedence pops them to the output.
+    A closing parenthesis pops all the operators from the stack until it
+    hits the opening parenthesis.
+
+    Raises:
+        InternalError: If parentheses are mismatched.
+    """
     output: list[Token] = []
     stack: list[Token] = []
 
@@ -25,7 +39,7 @@ def infix_to_postfix(equation: list[Token]) -> list[Token]:
                     stack
                     and isinstance(stack[-1], OperatorToken)
                     and stack[-1].operator.precedence
-                    >= token.operator.precedence
+                        >= token.operator.precedence
                 ):
                     output.append(stack.pop())
                 stack.append(token)
@@ -48,6 +62,17 @@ def infix_to_postfix(equation: list[Token]) -> list[Token]:
 
 
 def evaluate_postfix(postfix_equation: list[Token]) -> float:
+    """Evaluate a postfix equation (in the form of a token list)
+    and returns the result.
+
+    Operands are pushed onto the operand stack.
+    When an operator is encountered, pass the current operand stack to
+    its evaluate method (the method modifies the operand stack in place).
+
+    Raises:
+        InternalError: if after the evaluation process more than 1
+            operand remains. Only 1 should remain, it being the final result.
+    """
     operands = []
     for token in postfix_equation:
         token.evaluate_using(operands)
