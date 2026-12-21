@@ -51,7 +51,7 @@ class Calculator:
 
     def calculate(self) -> float:
         if self.equation is None:
-            return 0
+            raise CalculatorError("No equation is set.")
         self._validate()
         print(self.equation)
         self.equation = self._collapse_minuses(self.equation)
