@@ -1,3 +1,5 @@
+"""A test script for possible inputs and edge cases"""
+
 import pytest
 
 from calculator_scripts.calculator import Calculator
@@ -24,6 +26,7 @@ def test_errors(equation, expected_error) -> None:
         calculator.set_equation(equation)
         calculator.calculate()
 
+
 SIMPLE_INPUTS = [
     ("23+48", 71),
     ("85-37", 48),
@@ -48,6 +51,7 @@ def test_simple_inputs(equation: str, expected_result: float) -> None:
     calculator = Calculator()
     calculator.set_equation(equation)
     assert calculator.calculate() == pytest.approx(expected_result)
+
 
 COMPLEX_INPUTS = [
     ("(12 + 18) * (45 - 15) - (~20)", 920),
@@ -154,6 +158,7 @@ def test_edge_case_errors(equation, expected_error) -> None:
     with pytest.raises(expected_error):
         calculator.set_equation(equation)
         calculator.calculate()
+
 
 EDGE_CASE_VALID = [
     ("360/12/3", 10),
