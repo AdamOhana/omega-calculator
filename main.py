@@ -7,6 +7,7 @@ if __name__ == "__main__":
     calc = Calculator()
 
     print("Enter 'DONE' to exit")
+    print("NOTE: whitespace is stripped: 3 4 -> 34")
     while True:
         try:
             equation: str = input("Enter equation: ")
