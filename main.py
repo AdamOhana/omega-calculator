@@ -1,3 +1,5 @@
+"""main loop: a command line loop for the calculator."""
+
 from calculator_scripts.calculator import Calculator
 from calculator_scripts.error_types import CalculatorError
 
