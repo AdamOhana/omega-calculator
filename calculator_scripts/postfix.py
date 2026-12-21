@@ -76,4 +76,7 @@ def evaluate_postfix(postfix_equation: list[Token]) -> float:
     operands = []
     for token in postfix_equation:
         token.evaluate_using(operands)
+
+    if len(operands) != 1:
+        raise InternalError("Could not evaluate postfix equation correctly")
     return operands.pop()
