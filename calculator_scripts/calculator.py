@@ -80,7 +80,6 @@ class Calculator:
         if self.equation is None:
             raise CalculatorError("No equation is set.")
         self._validate()
-        print(self.equation)
         self.equation = self._collapse_minuses(self.equation)
         postfix_equation = infix_to_postfix(self.equation)
         result = evaluate_postfix(postfix_equation)

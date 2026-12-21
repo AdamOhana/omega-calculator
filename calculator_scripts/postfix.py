@@ -57,7 +57,6 @@ def infix_to_postfix(equation: list[Token]) -> list[Token]:
             raise InternalError("Mismatched parentheses")
         output.append(top)
 
-    print(output)
     return output
 
 
