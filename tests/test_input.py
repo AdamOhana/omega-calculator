@@ -1,7 +1,11 @@
 import pytest
 
 from calculator_scripts.calculator import Calculator
-from calculator_scripts.error_types import CustomSyntaxError, InputError, MathError
+from calculator_scripts.error_types import (
+    CustomSyntaxError,
+    InputError,
+    MathError,
+)
 
 ERROR_INPUTS = [
     ("", InputError),
@@ -11,6 +15,7 @@ ERROR_INPUTS = [
     ("90 + ", CustomSyntaxError),
     ("3/0", MathError),
 ]
+
 
 @pytest.mark.parametrize("equation, expected_error", ERROR_INPUTS)
 def test_errors(equation, expected_error) -> None:
@@ -36,6 +41,8 @@ SIMPLE_INPUTS = [
     ("25*-4", -100),
     ("5^-2", 0.04),
 ]
+
+
 @pytest.mark.parametrize("equation, expected_result", SIMPLE_INPUTS)
 def test_simple_inputs(equation: str, expected_result: float) -> None:
     calculator = Calculator()
@@ -64,6 +71,7 @@ COMPLEX_INPUTS = [
     ("(90 @ 30) - (68 & 41) + (27#) * 5", 64),
     ("(3 + 4!) * (8 $ 5) - (2 ^ 5) / 4", 208),
 ]
+
 
 @pytest.mark.parametrize("equation, expected", COMPLEX_INPUTS)
 def test_complex_equations(equation: str, expected: float) -> None:
