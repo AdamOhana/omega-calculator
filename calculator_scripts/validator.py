@@ -1,3 +1,5 @@
+"""Module for identifying syntax errors of user input"""
+
 from calculator_scripts.error_types import CustomSyntaxError, InternalError
 from calculator_scripts.input_processing import (
     CloseParenToken,
@@ -17,6 +19,18 @@ from calculator_scripts.operators import (
 
 
 class Validator:
+    """The calculators' validator class.
+
+    This class is responsible for running the equation throw a list of checks.
+    Each check captures a different type of syntax error.
+
+    Attributes:
+        _checks: a list of check methods.
+            Note: the order of the check matter,
+            if you want to add new checks, add them to the bottom of the list.
+        equation: The equation currently being validated.
+
+    """
     equation: list[Token]
 
     def __init__(self):
@@ -32,6 +46,7 @@ class Validator:
         ]
 
     def validate(self, equation: list[Token]) -> None:
+        """Raise CustomSyntaxError or InternalError if equation is invalid."""
         self.equation = equation
         for check in self._checks:
             check()
@@ -139,7 +154,11 @@ class Validator:
                 )
 
     def _unary_minus_invariant_check(self) -> None:
-        # Runs after the missing operand checks
+        """Raise InternalError for unary minus placement the
+        parser should prevent.
+
+        Must run after the missing operand checks.
+        """
         n = len(self.equation)
         for i, token in enumerate(self.equation):
             if i == 0 or not self._has_operator(token, UnaryMinus):
