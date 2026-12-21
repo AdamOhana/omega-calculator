@@ -41,3 +41,32 @@ def test_simple_inputs(equation: str, expected_result: float) -> None:
     calculator = Calculator()
     calculator.set_equation(equation)
     assert calculator.calculate() == pytest.approx(expected_result)
+
+COMPLEX_INPUTS = [
+    ("(12 + 18) * (45 - 15) - (~20)", 920),
+    ("(2319#) * 4 + 96 / 12 - 15", 53),
+    ("((48 $ 33) * (72 & 19)) - (~100)", 1012),
+    ("(20 @ 60) ^ 2 / (15 + 5) + 5!", 200),
+    ("(47 % 10) * 12 + 3 ^ 4 - (85#)", 152),
+    ("-(34 + 16) * 2 + (~90) / 3", -130),
+    ("2 ^ (3 + 2) * 15 - (58 % 12)", 470),
+    ("(13 + 27) * (35 - 20) / 12 + (64#)", 60),
+    ("75 - 3 * (14 + 6) ^ 2 / 100 + 4!", 87),
+    ("17 * -4 + 150 / (2 + 3) ^ 2", -62),
+    ("(11 + 12) * (13 - 4) - 15 * 7", 102),
+    ("((16 + 14) * (16 - 14)) ^ 2 / 90 + (~12)", 28),
+    ("((96 $ 85) & (73 @ 51)) - (~33)", 95),
+    ("(5! / 24) ^ 2 + (99#) - 3 * 4", 31),
+    ("(~-25) + 40 * (12 - 7)", 225),
+    ("100 - 2 * (13 + 4 * (25 - 18))", 18),
+    ("(45 / 4 + 3 * (17 - 12)) - 21", 5.25),
+    ("(84 % 25) ^ 2 + (~16) * 3 - 7", 26),
+    ("(90 @ 30) - (68 & 41) + (27#) * 5", 64),
+    ("(3 + 4!) * (8 $ 5) - (2 ^ 5) / 4", 208),
+]
+
+@pytest.mark.parametrize("equation, expected", COMPLEX_INPUTS)
+def test_complex_equations(equation: str, expected: float) -> None:
+    calculator = Calculator()
+    calculator.set_equation(equation)
+    assert calculator.calculate() == pytest.approx(expected)
