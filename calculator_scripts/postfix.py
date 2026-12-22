@@ -82,4 +82,4 @@ def evaluate_postfix(postfix_equation: list[Token]) -> float:
         raise InternalError(
             "Could not evaluate postfix equation correctly"
         )
-    return round(operands.pop(), 9)
+    return operands.pop()

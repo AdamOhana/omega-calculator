@@ -25,11 +25,12 @@ A python command-line calculator.
 
 - Factorial is only supported for non-negative integers.
 - Division by zero is not allowed.
-- Due to floating point precision, numbers are rounded after the 9th decimal place.
+- Due to the tasks requirements, floating point precision errors are NOT rounded.
+  Do note when using operators that require integer behavior
 - Extremely large calculations may result in an overflow error.
 
 ## General Architecture
-Input → Tokenizer → Validator → Infix to Postfix → Postfix evaluation → Result
+Input → Parser → Validator → Infix to Postfix → Postfix evaluation → Result
 
 ## Usage
 
