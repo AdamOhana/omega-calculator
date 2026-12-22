@@ -69,8 +69,10 @@ def evaluate_postfix(postfix_equation: list[Token]) -> float:
     its evaluate method (the method modifies the operand stack in place).
 
     Raises:
-        InternalError: if after the evaluation process more than 1
+        InternalError:
+            - If after the evaluation process more than 1
             operand remains. Only 1 should remain, it being the final result.
+            - If the number overflows the float bit limit.
     """
     operands = []
     for token in postfix_equation:
@@ -82,4 +84,4 @@ def evaluate_postfix(postfix_equation: list[Token]) -> float:
         raise InternalError(
             "Could not evaluate postfix equation correctly"
         )
-    return round(operands.pop(), 9)
+    return operands.pop()
